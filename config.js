@@ -9,5 +9,5 @@ window.BAYTUNA_CONFIG = {
     appId: "1:46150230397:web:2cfbc90b3e67ed5824ec14"
   },
   /* البريد المسموح له بدخول التطبيق (أضف بريد الزوجة هنا) */
-  allowed: ["arafatbadir20100@gmail.com"]
+  allowed: ["arafatbadir20100@gmail.com", "elizabetbritis40@gmail.com"]
 };
