@@ -29,6 +29,8 @@
     owner: ["المالك", "владелец", "Inhaber"],
     addPerson: ["أضف", "Добавить", "Hinzufügen"],
     whoNote: ["أضف بريد الشخص هنا، ثم يفتح الرابط وينشئ حسابه بنفس البريد. الحذف يمنعه من الدخول فورًا.", "Добавьте почту человека, затем он открывает ссылку и создаёт аккаунт с этой почтой. Удаление сразу закрывает доступ.", "E-Mail hier hinzufügen; die Person öffnet dann den Link und erstellt ein Konto mit dieser E-Mail. Löschen sperrt den Zugang sofort."],
+    signedIn: ["أنت مسجّل الدخول", "Вы вошли", "Angemeldet"],
+    notSignedIn: ["لم تسجّل الدخول", "Вы не вошли", "Nicht angemeldet"],
     notConfigured: ["لم تُضبط إعدادات Firebase بعد. البيانات تُحفظ على هذا الجهاز فقط.", "Firebase ещё не настроен. Данные хранятся только на этом устройстве.", "Firebase ist noch nicht eingerichtet. Daten nur auf diesem Gerät."]
   };
   const tx = (k) => { const i = { ar: 0, ru: 1, de: 2 }[lang()] ?? 0; return TX[k][i]; };
@@ -84,6 +86,7 @@
     return el;
   }
   function showLogin(msg) {
+    paintBadge();
     const el = loginEl(); el.hidden = false;
     document.documentElement.lang = lang(); document.documentElement.dir = lang() === "ar" ? "rtl" : "ltr";
     el.innerHTML = `<form id="lgF" class="card" style="width:min(420px,100%);display:grid;gap:10px">
@@ -110,7 +113,14 @@
   /* ---------- account + install card (inside “More”) ---------- */
   let deferredInstall = null;
   addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; paintAcct(); });
+  function paintBadge() {
+    const b = document.getElementById("acctBadge"); if (!b || !configured) return;
+    b.hidden = false;
+    if (user) { b.innerHTML = `<span style="width:10px;height:10px;border-radius:50%;background:#178f62;display:inline-block"></span><span dir="ltr">${escH((user.email || "").split("@")[0])}</span>`; b.title = tx("signedIn") + ": " + (user.email || ""); b.setAttribute("aria-label", tx("signedIn") + " " + (user.email || "")); b.onclick = () => { location.hash = "#more"; setTimeout(() => { const a = document.getElementById("acct"); if (a) a.scrollIntoView({ behavior: "smooth", block: "start" }); }, 150); }; }
+    else { b.innerHTML = `<span style="width:10px;height:10px;border-radius:50%;background:#d9466f;display:inline-block"></span>${tx("signin")}`; b.title = tx("notSignedIn"); b.setAttribute("aria-label", tx("notSignedIn")); b.onclick = () => showLogin(); }
+  }
   function paintAcct() {
+    paintBadge();
     const el = document.getElementById("acct"); if (!el) return;
     el.hidden = false;
     const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
@@ -125,6 +135,7 @@
     const ib = el.querySelector("#lgInst"); if (ib) ib.onclick = async () => { deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch (e) {} deferredInstall = null; paintAcct(); };
   }
   window.platformHook = () => paintAcct();
+  addEventListener("load", paintBadge);
   if (window.I) { // texts that differ from the Claude version
     const P = { privacyTxt: ["لا يدخل التطبيقَ إلا الحسابان المسموح لهما (أنت وزوجتك). ما تحفظه بخيار «خاص بي» لا يراه غيرك.", "В приложение могут войти только два разрешённых аккаунта (вы и супруг). Записи «Только мне» не видит никто другой.", "Nur die zwei zugelassenen Konten (du und dein Partner) können die App öffnen. Einträge „Nur für mich“ sieht niemand sonst."],
       localOnly: [TX.notConfigured[0], TX.notConfigured[1], TX.notConfigured[2]],
