@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ضع هنا بريدكما فقط
+    function family() {
+      return request.auth != null
+        && request.auth.token.email in ['PUT-YOUR-EMAIL', 'PUT-WIFE-EMAIL'];
+    }
+    // البيانات المشتركة بينكما
+    match /{col}/{id} {
+      allow read, write: if family()
+        && col in ['shop', 'tasks', 'appts', 'meds', 'mem', 'quran', 'dates', 'exp', 'rem', 'family', 'days'];
+    }
+    // ما يُحفظ بخيار «خاص بي»: لصاحبه فقط
+    match /data/users/{uid}/{id} {
+      allow read, write: if family() && request.auth.uid == uid;
+    }
+  }
+}

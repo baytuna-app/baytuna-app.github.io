@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>بيتنا</title>
+<meta name="theme-color" content="#2f6fdc">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="بيتنا">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&family=Amiri+Quran&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm home noticeboard for a couple, three languages side by side.
+   IDEA: the day's sky from Fajr to Isha above the household board.
+   PICTURE: live sun arc with the five prayers; the rest are calm lists.
+   COLOUR+TYPE: sky blue, saffron sun, green for Quran and worship, rose for care; Tajawal/Inter UI, Amiri for sacred text.
+   LAYOUT: header with language switch, sticky tabs, one column of cards that stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1220);--ink:light-dark(#1b2232,#eef1f7);--mut:light-dark(#5d6679,#a3acbf);--line:light-dark(#e3e7ef,#263049);--card:light-dark(#f4f7fc,#151c2e);--sky:#2f6fdc;--sky2:light-dark(#e7effd,#14244a);--sun:#f2a516;--rose:#d9466f;--ok:#178f62;--warn:#d97706}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,Inter,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+:lang(ru) body,:lang(de) body,html:lang(ru),html:lang(de){font-family:Inter,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 14px}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 12px;width:100%}
+.p{background:var(--sky);color:#fff;border-color:var(--sky);font-weight:700}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px)}
+.ar{font-family:Tajawal,sans-serif}.am{font-family:Amiri,serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:max(16px,env(safe-area-inset-top)) 0 8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;margin:0;font-weight:800}
+.dt{color:var(--mut);font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:4px}
+.lsw{display:flex;gap:4px;background:var(--card);border-radius:999px;padding:4px}
+.lsw button{min-height:38px;border:0;border-radius:999px;background:none;font-weight:700;padding:0 12px}
+.lsw button[aria-pressed=true]{background:var(--sky);color:#fff}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;color:var(--mut);padding:9px 13px;border-radius:999px;font-weight:700;font-size:15px}
+nav a[aria-current=page]{background:var(--sky);color:#fff}
+</style>
+<header class="wrap"><div class="top"><div><h1 data-t="app">بيتنا</h1><div class="dt" id="dt"></div></div>
+<div class="lsw" role="group" aria-label="Language"><button data-lang="ar" lang="ar">عربي</button><button data-lang="ru" lang="ru">Рус</button><button data-lang="de" lang="de">Deu</button></div></div>
+<div class="note" id="note"></div></header>
+<nav aria-label="sections"><div class="wrap" id="nav"></div></nav>
+
+<style>
+main{padding-block:16px 60px}
+section[data-tab]{display:none}section.on{display:block}
+h2{font-size:24px;margin:22px 0 10px;line-height:1.2}
+h3{font-size:18px;margin:0 0 8px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.card{background:var(--card);border-radius:18px;padding:16px}
+.sky{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,var(--sky2),var(--bg));border:1px solid var(--line)}
+.fig{position:relative;height:clamp(250px,34vw,300px)}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.next{position:absolute;top:14px;inset-inline:16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;pointer-events:none}
+.next b{font-size:clamp(28px,5vw,40px);line-height:1.05;display:block}
+.cd{font-variant-numeric:tabular-nums;font-size:clamp(28px,5vw,40px);font-weight:800;color:var(--sky);direction:ltr}
+.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}.row .g{flex:1}
+.row.done .g{text-decoration:line-through;color:var(--mut)}
+.chk{width:26px;height:26px;min-height:0;padding:0;accent-color:var(--ok);flex:none}
+.x{min-height:36px;width:36px;padding:0;border:0;background:none;color:var(--mut);font-size:20px;flex:none}
+.tag{font-size:13px;color:var(--mut);white-space:nowrap}
+form.add{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}form.add>*{flex:1 1 140px}form.add button{flex:0 0 auto}
+.empty{color:var(--mut);font-size:15px;padding:6px 0}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.seg button[aria-pressed=true]{background:var(--sky);color:#fff;border-color:var(--sky)}
+.th{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none}
+.pv{display:flex;align-items:center;gap:6px;flex:0 0 auto!important;font-size:15px;color:var(--mut)}.pv input{width:22px;min-height:0;height:22px}
+.pri{font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.pri.u{background:#fde3e8;color:#a3123a}.pri.i{background:#fff1d6;color:#8a4b00}
+.big{font-size:44px;font-weight:800;line-height:1.1}
+.lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);color:var(--sky);text-decoration:none;font-weight:700}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--ok)}
+.ft{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:10px;text-align:center}.ft div{background:var(--bg);border-radius:10px;padding:6px 2px}.ft span{display:block;font-size:13px;color:var(--mut)}.ft b{font-variant-numeric:tabular-nums;font-size:15px}.ft .now{background:var(--sky);color:#fff}.ft .now span{color:#fff}
+.times .row{font-size:18px}.times .t{font-weight:800;font-variant-numeric:tabular-nums;direction:ltr}.times .row.now{color:var(--sky)}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.dk{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.dk p.a{font:400 21px/1.9 Amiri,serif;margin:0 0 6px;direction:rtl;text-align:right}
+.dk p.m{margin:0 0 8px;color:var(--mut)}
+.dk .f{display:flex;justify-content:space-between;align-items:center;gap:8px}.dk.ok{opacity:.55}
+.cnt{min-width:96px;font-weight:800}
+.tas{display:grid;place-items:center;gap:10px;text-align:center}
+.tas button.big{width:min(200px,62vw);height:min(200px,62vw);border-radius:50%;font-size:52px;background:var(--sky);color:#fff;border:0;font-variant-numeric:tabular-nums}
+.qi{width:26px;height:26px;vertical-align:-7px}
+.days{display:flex;gap:4px;flex-wrap:wrap;flex-basis:100%!important}.days label{display:flex;align-items:center;gap:3px;font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 8px}.days input{width:18px;height:18px;min-height:0}
+.cat{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0;font-size:15px}.cat .b{height:12px;background:var(--line);border-radius:9px;overflow:hidden}.cat .b i{display:block;height:100%;background:var(--sky)}
+.steps{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));margin-bottom:10px}
+.stp{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start}.stp h3{margin:2px 0 4px}.stp p{margin:0 0 6px}
+.svgf{width:100%;height:auto}.sf{background:var(--bg);border-radius:14px;padding:4px}
+.dua{font:700 20px/1.8 Amiri,serif;color:var(--ok);direction:rtl}
+.tr{font-style:italic;color:var(--mut);font-size:15px}
+.slist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.slist button{min-height:40px;font-size:15px}
+.gal{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.mc{background:var(--card);border-radius:18px;overflow:hidden}.mc img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.mc .b{padding:12px 14px}.mc h3{margin:0}
+.lc{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:520px){.course .tag{display:none}.course{min-height:64px!important;padding:10px!important}.course b{font-size:18px!important}}
+.course{border:2px solid var(--line);border-radius:18px;padding:16px;text-align:start;background:var(--card);min-height:110px}
+.course[aria-pressed=true]{border-color:var(--sky);background:var(--sky2)}.course b{display:block;font-size:22px}
+.topics{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
+.topic{text-align:start;padding:12px;min-height:72px;border-radius:14px}
+.flash{max-width:520px;margin:10px auto;background:var(--card);border-radius:24px;padding:24px;text-align:center;min-height:260px;display:grid;align-content:center;gap:8px}
+.flash .w{font-size:clamp(30px,8vw,44px);font-weight:800;line-height:1.2}
+.flash .w.arw{font:700 clamp(34px,9vw,48px)/1.4 Amiri,serif}
+.flash .tl{color:var(--sky);font-size:18px}
+.flash .mean{font-size:22px}
+.fctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;max-width:520px;margin:auto}
+.qopt{display:grid;gap:8px;max-width:520px;margin:10px auto}.qopt button{font-size:19px;min-height:54px}
+.qopt button.r{background:#d7f3e6;border-color:var(--ok)}.qopt button.w{background:#fde3e8;border-color:var(--rose)}
+.pod{font-size:22px;font-weight:700}
+</style>
+<main class="wrap" id="main"></main>
+
+<style>
+#toasts{position:fixed;bottom:96px;inset-inline:16px;display:grid;gap:8px;z-index:40;justify-items:center;pointer-events:none}
+.toast{background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;max-width:520px;font-weight:700;box-shadow:0 8px 24px #0004;pointer-events:auto;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(12px);opacity:0}}
+.ov{position:fixed;inset:0;z-index:22;background:var(--bg);display:flex;flex-direction:column}.ov[hidden]{display:none}
+.rdbar{display:flex;gap:8px;align-items:center;padding:10px max(4vw,12px);border-bottom:1px solid var(--line);flex-wrap:wrap}.rdbar select{flex:1 1 130px;max-width:280px}
+.rdbody{flex:1;overflow:auto;padding:16px max(4vw,12px)}
+.rdpage{max-width:760px;margin:auto;border:2px solid var(--line);border-radius:18px;padding:18px clamp(14px,4vw,40px)}
+.qt{font:400 clamp(23px,5.6vw,30px)/2.3 "Amiri Quran",Amiri,serif;text-align:justify;margin:0;direction:rtl}
+.qv{border-bottom:1px solid var(--line);padding:8px 0}.qv .qt{text-align:right}.qv .qtr{font-size:16px;line-height:1.6;color:var(--ink);margin:4px 0 0}
+.qv .qtr[dir=ltr]{text-align:left}
+.sh{text-align:center;font:700 21px/1.6 Amiri,serif;border:2px solid var(--ok);border-radius:12px;padding:6px;margin:14px 0 6px;color:var(--ok)}
+.bs{text-align:center;font:400 26px/2.2 "Amiri Quran",Amiri,serif}
+.an{color:var(--ok);font-family:Amiri,serif;white-space:nowrap}
+.rdnav{display:flex;gap:8px;padding:10px max(4vw,12px) 14px;border-top:1px solid var(--line)}.rdnav button{flex:1;font-weight:700}
+.gdb{flex:1;overflow:auto;padding:14px max(5vw,16px);text-align:center;max-width:640px;margin:auto;width:100%}
+#gdFig svg{width:min(240px,58vw);height:auto}#gdH{font-size:28px;margin:6px 0}#gdTx{font-size:19px}#gdD{font:700 24px/1.9 Amiri,serif;color:var(--ok);direction:rtl}
+#pl{position:fixed;bottom:0;inset-inline:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;padding:8px max(3vw,10px) 12px;box-shadow:0 -6px 20px #0002}#pl[hidden]{display:none}
+#pl .plt{flex:1;display:grid}#pl .plt b{font-size:16px;line-height:1.3}#pl input{min-height:24px;padding:0;accent-color:var(--ok)}
+#plPlay{width:52px;font-size:18px}
+body:has(#pl:not([hidden])) main{padding-bottom:120px}
+</style>
+<div id="rd" class="ov" hidden role="dialog" aria-modal="true">
+<div class="rdbar"><button id="rdX" aria-label="close">✕</button><select id="rdS"></select><select id="rdT" style="max-width:150px"></select><span id="rdInfo" class="tag"></span><button id="rdAudio" aria-label="audio">🔊</button></div>
+<div class="rdbody"><div class="rdpage" id="rdP"></div></div>
+<div class="rdnav"><button id="rdPrev"></button><button class="p" id="rdDone"></button><button id="rdNext"></button></div>
+</div>
+<div id="gd" class="ov" hidden role="dialog" aria-modal="true">
+<div class="rdbar"><button id="gdX" aria-label="close">✕</button><b id="gdT" style="flex:1"></b><span class="tag" id="gdN"></span></div>
+<div class="gdb"><div id="gdFig"></div><h2 id="gdH"></h2><p id="gdTx"></p><p id="gdD"></p><p class="tr" id="gdL"></p><p id="gdM"></p><span class="tag" id="gdS"></span></div>
+<div class="rdnav"><button id="gdPrev"></button><button class="p" id="gdSay"></button><button id="gdNext"></button></div>
+</div>
+<div id="pl" hidden><button id="plPrev" aria-label="prev">→</button><button id="plPlay" class="p" aria-label="play">▶</button><button id="plNext" aria-label="next">←</button><div class="plt"><b id="plT"></b><span class="tag" id="plR"></span><input type="range" id="plSeek" min="0" max="1000" value="0" aria-label="seek"></div><button id="plX" class="x" aria-label="close">×</button></div>
+<audio id="au" preload="none"></audio>
+<div id="toasts" aria-live="polite"></div>
+<script src="config.js"></script>
+<script src="i18n.js"></script>
+<script src="platform.js"></script>
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
