@@ -24,11 +24,17 @@
     installIOS: ["في iPhone: افتح الرابط في Safari ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية».", "На iPhone: откройте ссылку в Safari → «Поделиться» → «На экран Домой».", "iPhone: Link in Safari öffnen → Teilen → „Zum Home-Bildschirm“."],
     installAnd: ["في Android: افتح الرابط في Chrome ← القائمة ⋮ ← «تثبيت التطبيق».", "На Android: откройте в Chrome → меню ⋮ → «Установить приложение».", "Android: In Chrome öffnen → Menü ⋮ → „App installieren“."],
     installBtn: ["ثبّت التطبيق", "Установить приложение", "App installieren"],
+    askAdmin: ["اطلب من عرفات أن يضيف بريدك من داخل التطبيق.", "Попросите Арафата добавить вашу почту в приложении.", "Bitte Arafat, deine E-Mail in der App hinzuzufügen."],
+    whoT: ["من يدخل التطبيق", "Кто имеет доступ", "Wer hat Zugang"],
+    owner: ["المالك", "владелец", "Inhaber"],
+    addPerson: ["أضف", "Добавить", "Hinzufügen"],
+    whoNote: ["أضف بريد الشخص هنا، ثم يفتح الرابط وينشئ حسابه بنفس البريد. الحذف يمنعه من الدخول فورًا.", "Добавьте почту человека, затем он открывает ссылку и создаёт аккаунт с этой почтой. Удаление сразу закрывает доступ.", "E-Mail hier hinzufügen; die Person öffnet dann den Link und erstellt ein Konto mit dieser E-Mail. Löschen sperrt den Zugang sofort."],
     notConfigured: ["لم تُضبط إعدادات Firebase بعد. البيانات تُحفظ على هذا الجهاز فقط.", "Firebase ещё не настроен. Данные хранятся только на этом устройстве.", "Firebase ist noch nicht eingerichtet. Daten nur auf diesem Gerät."]
   };
   const tx = (k) => { const i = { ar: 0, ru: 1, de: 2 }[lang()] ?? 0; return TX[k][i]; };
   const configured = CFG.firebase && CFG.firebase.apiKey && !/^PUT-/.test(CFG.firebase.apiKey);
-  const allowed = (CFG.allowed || []).map((e) => String(e).trim().toLowerCase()).filter((e) => e && !e.startsWith("put-"));
+  const ADMIN = String(CFG.admin || "").toLowerCase();
+  const allowed = [];
 
   /* ---------- Firebase ---------- */
   let FB = null, user = null, authReady, resolveAuth;
@@ -44,15 +50,29 @@
     const auth = U.getAuth(app);
     FB = { U, D, auth, db };
     U.onAuthStateChanged(auth, (u) => {
-      if (u && allowed.length && !allowed.includes((u.email || "").toLowerCase())) { U.signOut(auth); showLogin(tx("notAllowed")); return; }
+      if (u) { checkAccess(u); return; }
       if (user && !u) { location.reload(); return; }
-      user = u;
-      if (u) { hideLogin(); resolveAuth(u); if (window.platformHook) paintAcct(); }
-      else showLogin();
+      if (!u) showLogin();
     });
     return FB;
   }
 
+  async function checkAccess(u) {
+    const { D, db, U } = FB, mail = (u.email || "").toLowerCase();
+    try {
+      const ref = D.doc(db, "family/access"), s = await D.getDoc(ref);
+      if (!s.exists() && mail === ADMIN) await D.setDoc(ref, { emails: (CFG.seed || []).map((e) => e.toLowerCase()) });
+      user = u; hideLogin(); resolveAuth(u); paintAcct();
+    } catch (e) {
+      if (mail === ADMIN) { user = u; hideLogin(); resolveAuth(u); paintAcct(); return; }
+      await U.signOut(FB.auth); showLogin(tx("notAllowed") + " " + tx("askAdmin"));
+    }
+  }
+  let accessUnsub = null, accessList = [];
+  function watchAccess() {
+    if (accessUnsub || !FB || !user) return;
+    accessUnsub = FB.D.onSnapshot(FB.D.doc(FB.db, "family/access"), (s) => { accessList = (s.exists() && s.data().emails) || []; paintAcct(); }, () => {});
+  }
   /* ---------- login screen ---------- */
   function loginEl() {
     let el = document.getElementById("login");
@@ -78,7 +98,7 @@
       <div id="lgM" role="alert" style="color:var(--rose);font-weight:700">${msg ? escH(msg) : ""}</div></form>`;
     const f = el.querySelector("#lgF"), m = el.querySelector("#lgM");
     const err = (e) => { const c = (e && e.code) || ""; m.textContent = c.includes("weak") ? tx("weak") : c.includes("already") ? tx("exists") : c.includes("network") ? tx("net") : tx("wrong"); };
-    const ok = (mail) => { if (allowed.length && !allowed.includes(mail.toLowerCase())) { m.textContent = tx("notAllowed"); return false; } return true; };
+    const ok = () => true;
     f.onsubmit = async (e) => { e.preventDefault(); const mail = f.e.value.trim(); if (!ok(mail)) return; try { await FB.U.signInWithEmailAndPassword(FB.auth, mail, f.p.value); } catch (x) { err(x); } };
     el.querySelector("#lgUp").onclick = async () => { const mail = f.e.value.trim(); if (!f.reportValidity() || !ok(mail)) return; try { await FB.U.createUserWithEmailAndPassword(FB.auth, mail, f.p.value); } catch (x) { err(x); } };
     el.querySelector("#lgRe").onclick = async () => { const mail = f.e.value.trim(); if (!mail) { f.e.focus(); return; } try { FB.auth.languageCode = lang(); await FB.U.sendPasswordResetEmail(FB.auth, mail); m.style.color = "var(--ok)"; m.textContent = tx("resetSent"); } catch (x) { err(x); } };
@@ -96,6 +116,11 @@
     const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
     el.innerHTML = `<h3>${tx("acct")}</h3>${user ? `<div class="row"><span class="g" dir="ltr">${escH(user.email || "")}</span><button id="lgOut">${tx("logout")}</button></div>` : `<p class="note">${tx("notConfigured")}</p>`}
       ${standalone ? "" : `<h3 style="margin-top:12px">${tx("installT")}</h3>${deferredInstall ? `<button class="p" id="lgInst">${tx("installBtn")}</button>` : ""}<p class="note">${tx("installIOS")}<br>${tx("installAnd")}</p>`}`;
+    const isAdmin = user && (user.email || "").toLowerCase() === ADMIN;
+    if (user) { watchAccess(); el.insertAdjacentHTML("beforeend", `<h3 style="margin-top:12px">${tx("whoT")}</h3><div class="row"><span class="g" dir="ltr">${escH(ADMIN)}</span><span class="tag">${tx("owner")}</span></div>` + accessList.map((e) => `<div class="row"><span class="g" dir="ltr">${escH(e)}</span>${isAdmin ? `<button class="x" data-rmacc="${escH(e)}" aria-label="x">×</button>` : ""}</div>`).join("") + (isAdmin ? `<form id="accF" class="add" style="margin-top:8px"><input name="e" type="email" required dir="ltr" placeholder="${tx("email")}" aria-label="${tx("email")}"><button class="p">${tx("addPerson")}</button></form><p class="note">${tx("whoNote")}</p>` : "")); }
+    const af = el.querySelector("#accF");
+    if (af) af.onsubmit = async (ev) => { ev.preventDefault(); const e = af.e.value.trim().toLowerCase(); if (!e || e === ADMIN || accessList.includes(e)) { af.reset(); return; } try { await FB.D.setDoc(FB.D.doc(FB.db, "family/access"), { emails: [...accessList, e] }); } catch (x) {} af.reset(); };
+    el.querySelectorAll("[data-rmacc]").forEach((b) => (b.onclick = async () => { try { await FB.D.setDoc(FB.D.doc(FB.db, "family/access"), { emails: accessList.filter((x) => x !== b.dataset.rmacc) }); } catch (x) {} }));
     const o = el.querySelector("#lgOut"); if (o) o.onclick = () => FB.U.signOut(FB.auth);
     const ib = el.querySelector("#lgInst"); if (ib) ib.onclick = async () => { deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch (e) {} deferredInstall = null; paintAcct(); };
   }

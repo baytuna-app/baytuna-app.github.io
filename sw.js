@@ -1,5 +1,5 @@
 // يحفظ واجهة التطبيق في الجهاز ليعمل بلا إنترنت. المصحف والترجمات والتلاوات تُحفظ عند أول استخدام.
-const CACHE = "baytuna-shell-v3", RT = "baytuna-data";
+const CACHE = "baytuna-shell-v4", RT = "baytuna-data";
 const FILES = ["./", "./index.html", "./config.js", "./i18n.js", "./platform.js", "./content.js", "./app.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil((async () => {

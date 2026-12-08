@@ -8,6 +8,8 @@ window.BAYTUNA_CONFIG = {
     messagingSenderId: "46150230397",
     appId: "1:46150230397:web:2cfbc90b3e67ed5824ec14"
   },
-  /* البريد المسموح له بدخول التطبيق (أضف بريد الزوجة هنا) */
-  allowed: ["arafatbadir20100@gmail.com", "elizabetbritis40@gmail.com"]
+  /* المالك: يضيف ويحذف من يدخل التطبيق من داخل التطبيق نفسه (قسم «المزيد») */
+  admin: "arafatbadir20100@gmail.com",
+  /* أول قائمة تُنشأ تلقائيًا عند أول دخول للمالك */
+  seed: ["elizabetbritis40@gmail.com"]
 };

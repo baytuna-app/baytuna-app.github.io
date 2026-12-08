@@ -1,17 +1,23 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // ضع هنا بريدكما فقط
-    function family() {
+    function admin() {
       return request.auth != null
-        && request.auth.token.email in ['arafatbadir20100@gmail.com', 'elizabetbritis40@gmail.com'];
+        && request.auth.token.email == 'arafatbadir20100@gmail.com';
     }
-    // البيانات المشتركة بينكما
+    function family() {
+      return admin() || (request.auth != null
+        && request.auth.token.email in get(/databases/$(database)/documents/family/access).data.emails);
+    }
+    match /family/access {
+      allow read: if family();
+      allow write: if admin();
+    }
     match /{col}/{id} {
       allow read, write: if family()
-        && col in ['shop', 'tasks', 'appts', 'meds', 'mem', 'quran', 'dates', 'exp', 'rem', 'family', 'days'];
+        && col in ['shop', 'tasks', 'appts', 'meds', 'mem', 'quran', 'dates', 'exp', 'rem', 'family', 'days']
+        && !(col == 'family' && id == 'access');
     }
-    // ما يُحفظ بخيار «خاص بي»: لصاحبه فقط
     match /data/users/{uid}/{id} {
       allow read, write: if family() && request.auth.uid == uid;
     }
