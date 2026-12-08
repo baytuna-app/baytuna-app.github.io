@@ -1,13 +1,13 @@
-/* إعدادات Firebase والحسابات المسموح لها. استبدل القيم بعد إنشاء مشروع Firebase. */
+/* إعدادات Firebase والحسابات المسموح لها */
 window.BAYTUNA_CONFIG = {
   firebase: {
-    apiKey: "PUT-API-KEY",
-    authDomain: "PUT-PROJECT.firebaseapp.com",
-    projectId: "PUT-PROJECT",
-    storageBucket: "PUT-PROJECT.firebasestorage.app",
-    messagingSenderId: "PUT-SENDER-ID",
-    appId: "PUT-APP-ID"
+    apiKey: "AIzaSyA66dFMdMFrq2sLyD8bUYOq6YJM7AT6b0k",
+    authDomain: "baytuna-12346.firebaseapp.com",
+    projectId: "baytuna-12346",
+    storageBucket: "baytuna-12346.firebasestorage.app",
+    messagingSenderId: "46150230397",
+    appId: "1:46150230397:web:2cfbc90b3e67ed5824ec14"
   },
-  /* البريدان المسموح لهما فقط (أنت وزوجتك) */
-  allowed: ["PUT-YOUR-EMAIL", "PUT-WIFE-EMAIL"]
+  /* البريد المسموح له بدخول التطبيق (أضف بريد الزوجة هنا) */
+  allowed: ["arafatbadir20100@gmail.com"]
 };

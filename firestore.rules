@@ -4,7 +4,7 @@ service cloud.firestore {
     // ضع هنا بريدكما فقط
     function family() {
       return request.auth != null
-        && request.auth.token.email in ['PUT-YOUR-EMAIL', 'PUT-WIFE-EMAIL'];
+        && request.auth.token.email in ['arafatbadir20100@gmail.com'];
     }
     // البيانات المشتركة بينكما
     match /{col}/{id} {
