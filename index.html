@@ -42,6 +42,7 @@ header{padding:max(16px,env(safe-area-inset-top)) 0 8px}
 h1{font-size:clamp(32px,6vw,46px);line-height:1.05;margin:0;font-weight:800}
 .dt{color:var(--mut);font-size:15px}
 .note{font-size:13px;color:var(--mut);margin-top:4px}
+.ut{cursor:pointer}.utr{display:block;font-size:.85em;font-weight:400;color:var(--sky);margin-top:2px;cursor:pointer}.utr.bad{color:var(--rose)}#trBtn[aria-pressed=true]{background:var(--sky);color:#fff;border-color:var(--sky)}
 .lsw{display:flex;gap:4px;background:var(--card);border-radius:999px;padding:4px}
 .lsw button{min-height:38px;border:0;border-radius:999px;background:none;font-weight:700;padding:0 12px}
 .lsw button[aria-pressed=true]{background:var(--sky);color:#fff}
@@ -51,7 +52,7 @@ nav a{flex:none;text-decoration:none;color:var(--mut);padding:9px 13px;border-ra
 nav a[aria-current=page]{background:var(--sky);color:#fff}
 </style>
 <header class="wrap"><div class="top"><div><h1 data-t="app">بيتنا</h1><div class="dt" id="dt"></div></div>
-<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="acctBadge" hidden style="border-radius:999px;font-weight:700;font-size:14px;min-height:40px;display:inline-flex;align-items:center;gap:6px"></button><div class="lsw" role="group" aria-label="Language"><button data-lang="ar" lang="ar">عربي</button><button data-lang="ru" lang="ru">Рус</button><button data-lang="de" lang="de">Deu</button></div></div></div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="acctBadge" hidden style="border-radius:999px;font-weight:700;font-size:14px;min-height:40px;display:inline-flex;align-items:center;gap:6px"></button><button id="trBtn" aria-pressed="false" style="border-radius:999px;min-height:40px;min-width:44px;font-size:18px;padding:0 10px">🌐</button><div class="lsw" role="group" aria-label="Language"><button data-lang="ar" lang="ar">عربي</button><button data-lang="ru" lang="ru">Рус</button><button data-lang="de" lang="de">Deu</button></div></div></div>
 <div class="note" id="note"></div></header>
 <nav aria-label="sections"><div class="wrap" id="nav"></div></nav>
 
@@ -161,5 +162,6 @@ body:has(#pl:not([hidden])) main{padding-bottom:120px}
 <script src="platform.js"></script>
 <script src="content.js"></script>
 <script src="app.js"></script>
+<script src="translate.js"></script>
 </body>
 </html>
