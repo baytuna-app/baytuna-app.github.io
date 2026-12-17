@@ -199,8 +199,8 @@
   };
   /* notifications */
   const deskApi = ("Notification" in window) ? {
-    notification: { async show({ body }) { if (Notification.permission !== "granted") return; try { const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.showNotification(I.ar.app ? (window.I[lang()] || I.ar).app : "Baytuna", { body, icon: "icons/icon-192.png", badge: "icons/icon-192.png", lang: lang() }); else new Notification(body); } catch (e) {} } },
-    permissions: { async request() { try { return { notifications: await Notification.requestPermission() }; } catch (e) { return {}; } } }
+    notification: { async show({ body, tab }) { if (Notification.permission !== "granted") return; const title = I.ar.app ? (window.I[lang()] || I.ar).app : "Baytuna", data = { tab: tab || "today" }; try { const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.showNotification(title, { body, icon: "icons/icon-192.png", badge: "icons/icon-192.png", lang: lang(), data }); else { const n = new Notification(title, { body, icon: "icons/icon-192.png", lang: lang(), data }); n.onclick = () => { window.focus(); location.hash = "#" + data.tab; n.close(); }; } } catch (e) {} } },
+    permissions: { state() { return Notification.permission; }, async request() { try { return { notifications: await Notification.requestPermission() }; } catch (e) { return {}; } } }
   } : null;
 
   window.claude = {

@@ -87,7 +87,13 @@ function toast(x){const d=document.createElement('div');d.className='toast';d.te
 const TONES={soft:[[659,0],[784,.18]],bell:[[880,0,2.2],[1320,0,1.2]],rise:[[523,0],[659,.16],[784,.32],[1047,.48]],deep:[[392,0,1.6],[523,.45,1.6]],tri:[[988,0,.3],[988,.4,.3],[988,.8,.3]]};
 let AC=null;function chime(kind){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();(TONES[kind]||TONES.soft).forEach(([f,o,d=.9])=>{const g=AC.createGain(),os=AC.createOscillator();os.frequency.value=f;os.connect(g);g.connect(AC.destination);const s=AC.currentTime+o;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.3,s+.03);g.gain.exponentialRampToValueAtTime(.0001,s+d);os.start(s);os.stop(s+d+.05)})}catch(e){}}
 function speak(x,lang){if(TT)TT.speak(String(x).replace(/[^\p{L}\p{N}\p{M}\s،,:.?!\-]/gu,'').slice(0,1900),{language:lang||L}).catch(()=>{})}
-function notify(x,kind){toast(x);chime(kind==='p'?R.tp:R.to);if(R.voice)setTimeout(()=>speak(x),kind==='p'?1600:900);if(DESK&&DESK.notification)DESK.notification.show({body:x.slice(0,300)}).catch(()=>{})}
+function notify(x,kind,tab){toast(x);chime(kind==='p'?R.tp:R.to);if(R.voice)setTimeout(()=>speak(x),kind==='p'?1600:900);if(DESK&&DESK.notification)DESK.notification.show({body:x.slice(0,300),tab:tab||'today'}).catch(()=>{})}
+function paintPerm(){const el=$('#rPermSt');if(!el)return;let st='unsupported';try{if(DESK&&DESK.permissions&&DESK.permissions.state)st=DESK.permissions.state()}catch(e){}
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
+el.textContent=t(st==='granted'?'permOn':st==='denied'?'permDenied':st==='default'?'permDefault':'permUnsupported')+(st==='unsupported'&&ios?' '+t('permIOS'):'')}
+function paintIcsExp(){const el=$('#icsExp');if(!el)return;const last=LS.get('fam-ics',null);if(!last||!(+last.at>0)){el.textContent='';return}
+const exp=last.at+30*864e5,days=Math.ceil((exp-Date.now())/864e5);
+el.textContent=days<=0?t('icsExpired'):days<=7?tf('icsExpSoon',days):tf('icsExpOk',fmtD(dkey(new Date(exp))))}
 
 /* ================= icons / figures ================= */
 const ICON_Q='<svg class="qi" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 12c-5-4-12-4-18-2v28c6-2 13-2 18 2 5-4 12-4 18-2V10c-6-2-13-2-18 2z" fill="#178f62"/><path d="M24 12v28" stroke="#fff" stroke-width="2"/><path d="M10 15c4-1 8-1 11 1M10 20c4-1 8-1 11 1M27 16c3-2 7-2 11-1M27 21c3-2 7-2 11-1" stroke="#f3e7bd" stroke-width="1.6" fill="none"/><path d="M24 3l2.4 3.4L24 9.8l-2.4-3.4z" fill="#f2a516"/></svg>';
@@ -190,6 +196,7 @@ ${FLTB}
 <label class="row"><span class="g">${t('tonePrayer')}</span><select id="rTp" style="width:auto"></select></label>
 <label class="row"><span class="g">${t('toneOther')}</span><select id="rTo" style="width:auto"></select></label>
 <label class="row"><input type="checkbox" class="chk" id="rV"><span class="g">${t('readAloud')}</span></label>
+<button id="rPerm" style="margin-top:10px">${t('permBtn')}</button><div class="note" id="rPermSt"></div>
 <button id="rTest" style="margin-top:10px">${t('testNotif')}</button>
 <div class="note">${t('notifNote')}</div></div>
 <div class="card"><h3>📅 ${t('icsTitle')}</h3><p style="margin:0 0 8px">${t('icsIntro')}</p>
@@ -198,7 +205,7 @@ ${FLTB}
 <label class="row"><input type="checkbox" class="chk" name="ix" value="rem" checked><span class="g">${t('ixRem')}</span></label>
 <label class="row"><input type="checkbox" class="chk" name="ix" value="tasks" checked><span class="g">${t('ixTasks')}</span></label>
 <label class="row"><input type="checkbox" class="chk" name="ix" value="fast" checked><span class="g">${t('ixFast')}</span></label>
-<button class="p" id="icsBtn" style="margin-top:8px">${t('icsBtn')}</button><div class="note">${t('icsNote')}</div></div>
+<button class="p" id="icsBtn" style="margin-top:8px">${t('icsBtn')}</button><div class="note">${t('icsNote')}</div><div class="note" id="icsExp"></div></div>
 <div class="card"><h3>${t('membersT')}</h3><form class="add" id="fMember"><input name="n" placeholder="${t('name')}" required aria-label="${t('name')}"><button class="p">${t('add')}</button></form><div id="lMembers"></div></div>
 <div class="card"><h3>${t('locsT')}</h3><div id="lLocs"></div>
 <form class="add" id="fLoc" style="margin-top:10px"><select name="pre" id="locPre" aria-label="${t('city')}"></select><input name="name" placeholder="${t('placeName')}" required aria-label="${t('placeName')}"><input name="lat" inputmode="decimal" dir="ltr" placeholder="lat" required aria-label="lat"><input name="lon" inputmode="decimal" dir="ltr" placeholder="lon" required aria-label="lon"><select name="tz" aria-label="tz">${TZS.map(z=>opt(z,t('tz_'+z))).join('')}</select><select name="m" aria-label="${t('method')}">${opt('mwl',t('m_mwl'))}${opt('uaq',t('m_uaq'))}</select><button class="p">${t('add')}</button></form></div>
@@ -395,36 +402,41 @@ $('#lExp').innerHTML=list.map(x=>`<div class="row"><span class="g">${t('c_'+x.ca
 
 /* ---------- ICS export ---------- */
 const icsEsc=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
-const fold=l=>{let o='',s=l;while(s.length>70){o+=s.slice(0,70)+'\r\n ';s=s.slice(70)}return o+s};
+const fold=l=>{const enc=new TextEncoder();let o='',cur='',bytes=0;for(const ch of l){const b=enc.encode(ch).length;if(bytes+b>(o?74:75)){o+=cur+'\r\n ';cur='';bytes=1}cur+=ch;bytes+=b}return o+cur};
 const dt=(d,hhmm)=>d.replace(/-/g,'')+'T'+hhmm.replace(':','')+'00';
 const utc=ms=>new Date(ms).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
 const BYD=['SU','MO','TU','WE','TH','FR','SA'];
-function ev({uid,start,end,title,rrule,alarm='PT0M',allday}){const a=['BEGIN:VEVENT','UID:'+uid+'@baytuna','DTSTAMP:'+utc(Date.now()),allday?'DTSTART;VALUE=DATE:'+start:'DTSTART'+(start.endsWith('Z')?'':'')+':'+start];if(end)a.push((allday?'DTEND;VALUE=DATE:':'DTEND:')+end);a.push('SUMMARY:'+icsEsc(title));if(rrule)a.push('RRULE:'+rrule);a.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(title),'TRIGGER:'+alarm,'END:VALARM','END:VEVENT');return a.map(fold).join('\r\n')}
+const dtAdd=(d,hhmm,mins)=>{const x=new Date(d+'T'+hhmm+':00');x.setMinutes(x.getMinutes()+mins);return dt(dkey(x),pad(x.getHours())+':'+pad(x.getMinutes()))};
+const dtUtc=(d,hhmm,mins=0)=>utc(new Date(d+'T'+hhmm+':00').getTime()+mins*6e4);
+function ev({uid,start,end,title,rrule,alarm='PT0M',allday}){const a=['BEGIN:VEVENT','UID:'+uid+'@baytuna','DTSTAMP:'+utc(Date.now()),allday?'DTSTART;VALUE=DATE:'+start:'DTSTART:'+start];if(end)a.push((allday?'DTEND;VALUE=DATE:':'DTEND:')+end);a.push('SUMMARY:'+icsEsc(title));if(rrule)a.push('RRULE:'+rrule);[alarm].flat().filter(Boolean).forEach(al=>a.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(title),'TRIGGER:'+al,'END:VALARM'));a.push('END:VEVENT');return a.map(fold).join('\r\n')}
 function buildICS(sel){const out=[],my=myName(),l=myLoc();
 if(sel.has('pray')){for(let off=0;off<30;off++){const z=zparts(l.tz,new Date(Date.now()+off*864e5)),pt=prayerTimes(z.y,z.mo,z.d,+l.lat,+l.lon,tzOff(l.tz,z.y,z.mo,z.d),l.m),offH=tzOff(l.tz,z.y,z.mo,z.d),ds=z.y+'-'+pad(z.mo)+'-'+pad(z.d);
-FIVE.forEach(k=>{const ms=Date.UTC(z.y,z.mo-1,z.d,0,pt[k])-offH*36e5;out.push(ev({uid:'p-'+k+'-'+ds,start:utc(ms),end:utc(ms+10*6e4),title:'🕌 '+t('p_'+k)}))})}}
-if(sel.has('meds'))ALL('meds').filter(mine).forEach(x=>(x.times||[]).forEach(tm=>out.push(ev({uid:'m-'+x.id+'-'+tm.replace(':',''),start:dt(today,tm),end:dt(today,tm).slice(0,-2)+'59',title:'💊 '+x.name+(x.dose?' – '+x.dose:''),rrule:'FREQ=DAILY'}))));
-if(sel.has('rem')){ALL('rem').filter(mine).forEach(x=>{const days=(x.days||[]).map(d=>BYD[d]).join(',');out.push(ev({uid:'r-'+x.id,start:dt(today,x.time),title:'🔔 '+x.t,rrule:'FREQ=WEEKLY;BYDAY='+(days||BYD.join(','))}))});if(R.q)out.push(ev({uid:'wird',start:dt(today,R.q),title:'📖 '+t('wirdTime'),rrule:'FREQ=DAILY'}))}
-if(sel.has('tasks')){ALL('tasks').filter(x=>mine(x)&&!x.done&&x.due&&x.due>=today).forEach(x=>out.push(ev({uid:'t-'+x.id,start:dt(x.due,'09:00'),title:'⭐ '+x.t})));
-ALL('appts').filter(x=>mine(x)&&x.date>=today).forEach(x=>out.push(ev({uid:'a-'+x.id,start:dt(x.date,x.time||'09:00'),title:'📅 '+x.t,alarm:x.time?'-PT1H':'PT0M'})));
-ALL('dates').filter(mine).forEach(x=>{const yr=x.kind==='bday'||x.kind==='anniv',d=(yr?nextOcc(x).date:x.date).replace(/-/g,'');if(!yr&&x.date<today)return;out.push(ev({uid:'d-'+x.id,start:d,allday:true,title:({doc:'📄',bday:'🎂',anniv:'💍'}[x.kind]||'📌')+' '+x.t,rrule:yr?'FREQ=YEARLY':null,alarm:'-P'+(+x.rem||30)+'D'}))})}
-if(sel.has('fast')){for(let i=1;i<=180;i++){const n=fastNotes(i);if(!n.length)continue;out.push(ev({uid:'f-'+dkey(noon(i)),start:dt(dkey(noon(i-1)),R.fastT||'21:00'),title:'🌙 '+t('tomorrow')+': '+n.join(', ')}))}}
+const alarms=[...(R.p?['PT0M']:[]),...(R.pre>0?['-PT'+R.pre+'M']:[])];if(alarms.length)FIVE.forEach(k=>{const ms=Date.UTC(z.y,z.mo-1,z.d,0,pt[k])-offH*36e5;out.push(ev({uid:'p-'+k+'-'+ds,start:utc(ms),end:utc(ms+10*6e4),title:'🕌 '+t('p_'+k),alarm:alarms}))})}}
+if(sel.has('meds')&&R.m)ALL('meds').filter(mine).forEach(x=>(x.times||[]).forEach(tm=>out.push(ev({uid:'m-'+x.id+'-'+tm.replace(':',''),start:dt(today,tm),end:dtAdd(today,tm,10),title:'💊 '+x.name+(x.dose?' – '+x.dose:''),rrule:'FREQ=DAILY'}))));
+if(sel.has('rem')&&R.rem!==false){ALL('rem').filter(mine).forEach(x=>{const days=(x.days||[]).map(d=>BYD[d]).join(',');out.push(ev({uid:'r-'+x.id,start:dt(today,x.time),end:dtAdd(today,x.time,10),title:'🔔 '+x.t,rrule:'FREQ=WEEKLY;BYDAY='+(days||BYD.join(','))}))});if(R.q)out.push(ev({uid:'wird',start:dt(today,R.q),end:dtAdd(today,R.q,10),title:'📖 '+t('wirdTime'),rrule:'FREQ=DAILY'}))}
+if(sel.has('tasks')&&R.rem!==false){ALL('tasks').filter(x=>mine(x)&&!x.done&&x.due&&x.due>=today).forEach(x=>out.push(ev({uid:'t-'+x.id,start:dtUtc(x.due,'09:00'),end:dtUtc(x.due,'09:00',30),title:'⭐ '+x.t})));
+ALL('appts').filter(x=>mine(x)&&x.date>=today).forEach(x=>out.push(ev({uid:'a-'+x.id,start:dtUtc(x.date,x.time||'09:00'),end:dtUtc(x.date,x.time||'09:00',60),title:'📅 '+x.t,alarm:x.time?'-PT1H':'PT0M'})));
+ALL('dates').filter(mine).forEach(x=>{const yr=x.kind==='bday'||x.kind==='anniv',ds=yr?nextOcc(x).date:x.date;if(!yr&&x.date<today)return;const ed=new Date(ds+'T12:00');ed.setDate(ed.getDate()+1);out.push(ev({uid:'d-'+x.id,start:ds.replace(/-/g,''),end:dkey(ed).replace(/-/g,''),allday:true,title:({doc:'📄',bday:'🎂',anniv:'💍'}[x.kind]||'📌')+' '+x.t,rrule:yr?'FREQ=YEARLY':null,alarm:'-P'+(+x.rem||30)+'D'}))})}
+if(sel.has('fast')&&R.fast){for(let i=1;i<=180;i++){const n=fastNotes(i);if(!n.length)continue;out.push(ev({uid:'f-'+dkey(noon(i)),start:dtUtc(dkey(noon(i-1)),R.fastT||'21:00'),end:dtUtc(dkey(noon(i-1)),R.fastT||'21:00',10),title:'🌙 '+t('tomorrow')+': '+n.join(', ')}))}}
 return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Baytuna//Family//AR','CALSCALE:GREGORIAN','X-WR-CALNAME:'+icsEsc(t('app')),...out,'END:VCALENDAR'].join('\r\n')}
 
 /* ================= reminders tick ================= */
-const fired=new Set();let lastD=Date.now();
+const firedKeep=()=>dkey(new Date(Date.now()-2*864e5));
+const fired=new Set((Array.isArray(LS.get('fam-fired',[]))?LS.get('fam-fired',[]):[]).filter(k=>typeof k==='string'&&k.slice(0,10)>=firedKeep()));
+const saveFired=()=>LS.set('fam-fired',[...fired].filter(k=>k.slice(0,10)>=firedKeep()));
+let lastD=Date.now();
 function tick(){if(dkey()!==today){today=dkey();dkC={d:today};LS.set('fam-dk',dkC);if(live)subDay();else{const Lc=LS.get('fam-local',{})||{};S.day=normDay((Lc.days||{})[today])}render()}
-calcPT();const nm=nowMin(),h=Math.floor(nm/60),my=myName(),once=(k,x,kind)=>{if(!fired.has(k)){fired.add(k);notify(x,kind)}};
-FIVE.forEach(k=>{if(R.p&&nm===PT[k])once(today+k,tf('nPrayer',t('p_'+k)),'p');if(R.pre>0&&nm===PT[k]-R.pre)once(today+k+'pre',tf('nPre',R.pre,t('p_'+k)),'p')});
+calcPT();const nm=nowMin(),h=Math.floor(nm/60),my=myName(),due=m=>nm-m>=0&&nm-m<=15,once=(k,x,kind,tab)=>{if(!fired.has(k)){fired.add(k);saveFired();notify(x,kind,tab)}};
+FIVE.forEach(k=>{if(R.p&&due(PT[k]))once(today+k,tf('nPrayer',t('p_'+k)),'p','pray');if(R.pre>0&&due(PT[k]-R.pre))once(today+k+'pre',tf('nPre',R.pre,t('p_'+k)),'p','pray')});
 if(R.d>0&&h>=7&&h<22&&Date.now()-lastD>=R.d*60000){lastD=Date.now();shortI=(shortI+1)%C.SHORT.length;const s=C.SHORT[shortI];renderDk();notify(t('nDhikr')+' '+s[0]+(L!=='ar'?' — '+(L==='ru'?s[1]:s[2]):''))}
-if(R.q){const[a,b]=R.q.split(':').map(Number);if(nm===a*60+b)once(today+'q',t('wirdTime')+' 📖')}
-if(R.m)ALL('meds').forEach(x=>{if(!mine(x))return;(x.times||[]).forEach(tm=>{const[a,b]=tm.split(':').map(Number);if(nm===a*60+b&&!S.day.meds[x.id+'@'+tm])once(today+x.id+tm,tf('nMed',x.name+(x.dose?' – '+x.dose:'')))})});
+if(R.q){const[a,b]=R.q.split(':').map(Number);if(due(a*60+b))once(today+'q',t('wirdTime')+' 📖',null,'quran')}
+if(R.m)ALL('meds').forEach(x=>{if(!mine(x))return;(x.times||[]).forEach(tm=>{const[a,b]=tm.split(':').map(Number);if(due(a*60+b)&&!S.day.meds[x.id+'@'+tm])once(today+x.id+tm,tf('nMed',x.name+(x.dose?' – '+x.dose:'')),null,'tasks')})});
 if(R.rem!==false){const wd=new Date().getDay();
-ALL('rem').forEach(x=>{if(!mine(x)||!(x.days||[]).includes(wd))return;const[a,b]=(x.time||'').split(':').map(Number);if(nm===a*60+b)once(today+'r'+x.id,'🔔 '+x.t)});
-ALL('appts').forEach(x=>{if(!mine(x)||x.date!==today||!x.time)return;const[a,b]=x.time.split(':').map(Number);if(nm===a*60+b-60)once(today+'a'+x.id,tf('nAppt',x.t,x.time))});
-if(nm===9*60){const n=ALL('tasks').filter(x=>mine(x)&&!x.done&&((x.due&&x.due<=today)||x.pri==='u')).length;if(n)once(today+'tasks',tf('nTasks',n))}
-if(nm===10*60)ALL('dates').forEach(x=>{if(!mine(x))return;const d=nextOcc(x).days,r=+x.rem||30;if(d===r||d===7||d===1||d===0)once(today+'d'+x.id,(d===0?t('today'):tf('inDays',d))+': '+x.t)})}
-if(R.fast&&R.fastT){const[a,b]=R.fastT.split(':').map(Number);if(nm===a*60+b){const n=fastNotes(1);if(n.length)once(today+'fast',tf('nFast',n.join(', ')))}}
+ALL('rem').forEach(x=>{if(!mine(x)||!(x.days||[]).includes(wd))return;const[a,b]=(x.time||'').split(':').map(Number);if(due(a*60+b))once(today+'r'+x.id,'🔔 '+x.t,null,'tasks')});
+ALL('appts').forEach(x=>{if(!mine(x)||x.date!==today||!x.time)return;const[a,b]=x.time.split(':').map(Number);if(due(a*60+b-60))once(today+'a'+x.id,tf('nAppt',x.t,x.time),null,'tasks')});
+if(due(9*60)){const n=ALL('tasks').filter(x=>mine(x)&&!x.done&&((x.due&&x.due<=today)||x.pri==='u')).length;if(n)once(today+'tasks',tf('nTasks',n),null,'tasks')}
+if(due(10*60))ALL('dates').forEach(x=>{if(!mine(x))return;const d=nextOcc(x).days,r=+x.rem||30;if(d===r||d===7||d===1||d===0)once(today+'d'+x.id,(d===0?t('today'):tf('inDays',d))+': '+x.t,null,'tasks')})}
+if(R.fast&&R.fastT){const[a,b]=R.fastT.split(':').map(Number);if(due(a*60+b)){const n=fastNotes(1);if(n.length)once(today+'fast',tf('nFast',n.join(', ')),null,'ibada')}}
 drawSky()}
 
 /* ================= events ================= */
@@ -457,8 +469,10 @@ const toneOpts=Object.keys(TONES).map(k=>opt(k,t('tone_'+k))).join('');$('#rTp')
 $('#rP').checked=R.p;$('#rPre').value=R.pre;$('#rD').value=R.d;$('#rQ').value=R.q;$('#rM').checked=R.m;$('#rR').checked=R.rem!==false;$('#rTp').value=R.tp;$('#rTo').value=R.to;$('#rV').checked=R.voice;$('#rF').checked=R.fast;$('#rFT').value=R.fastT||'21:00';
 ['#rP','#rPre','#rD','#rQ','#rM','#rR','#rTp','#rTo','#rV','#rF','#rFT'].forEach(s=>$(s).addEventListener('change',RS));
 $('#rTp').addEventListener('change',e=>chime(e.target.value));$('#rTo').addEventListener('change',e=>chime(e.target.value));
-$('#rTest').onclick=async()=>{if(DESK&&DESK.permissions){try{await DESK.permissions.request(['notifications'])}catch(e){}}notify(tf('nPrayer',t('p_asr')),'p')};
-$('#icsBtn').onclick=async()=>{if(!DL){toast(t('noDl'));return}const sel=new Set($$('[name=ix]:checked').map(i=>i.value));if(!sel.size){toast(t('pickOne'));return}try{await DL.save({filename:'baytuna-'+myName().replace(/[^\p{L}\p{N}]+/gu,'')+'.ics',data:buildICS(sel)});toast(t('icsSaved'))}catch(e){if(e&&e.code==='host_unavailable')toast(t('icsHost'));else if(!(e&&e.code==='declined'))toast(t('noDl'))}};
+$('#rPerm').onclick=async()=>{if(!DESK||!DESK.permissions){paintPerm();toast(t('permUnsupported'));return}try{await DESK.permissions.request(['notifications'])}catch(e){}paintPerm()};
+paintPerm();paintIcsExp();
+$('#rTest').onclick=async()=>{if(DESK&&DESK.permissions){try{await DESK.permissions.request(['notifications'])}catch(e){}paintPerm()}notify(tf('nPrayer',t('p_asr')),'p','more')};
+$('#icsBtn').onclick=async()=>{if(!DL){toast(t('noDl'));return}const sel=new Set($$('[name=ix]:checked').map(i=>i.value));if(!sel.size){toast(t('pickOne'));return}try{await DL.save({filename:'baytuna-'+myName().replace(/[^\p{L}\p{N}]+/gu,'')+'.ics',data:buildICS(sel)});if(sel.has('pray')){LS.set('fam-ics',{at:Date.now()});paintIcsExp()}toast(t('icsSaved'))}catch(e){if(e&&e.code==='host_unavailable')toast(t('icsHost'));else if(!(e&&e.code==='declined'))toast(t('noDl'))}};
 renderGuides();setupInstall()}
 document.addEventListener('click',e=>{const b=e.target.closest('button,input,[data-pod]');if(!b)return;const d=b.dataset;
 if(d.lang){if(d.lang!==L){L=d.lang;LS.set('fam-lang',L);build();fillSur();render()}return}
@@ -508,10 +522,12 @@ function setupInstall(){if(!DESK||DESK.notification)return;const d=DESK;Promise.
 const skyRO=new ResizeObserver(()=>drawSky());
 loadLocal();calcPT();build();render();skyRO.observe(document.body);
 setInterval(tickCountdown,1000);setInterval(()=>{tick();dateLine()},20000);setInterval(renderFast,600000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();dateLine();paintPerm();paintIcsExp()}});
+tick();
 const use=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 use('db').then(db=>{if(db){DB=db;goLive()}else note('localOnly')});
 use('user').then(async u=>{try{UID=u&&u.id?await u.id():null}catch(e){UID=null}subPriv()});
 use('assets').then(a=>{ASSETS=a;if(!a&&$('#memNote'))$('#memNote').textContent=t('uploadEditors')});
 use('tts').then(x=>{TT=x});use('downloads').then(x=>{DL=x});
-use('desktop').then(async d=>{DESK=d;if(d&&d.notification){try{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#2f6fdc';x.beginPath();x.roundRect(0,0,256,256,56);x.fill();x.fillStyle='#f2a516';x.beginPath();x.arc(128,150,52,Math.PI,0);x.fill();x.fillStyle='#fff';x.fillRect(40,150,176,10);await d.app.dock.setIcon(c.toDataURL('image/png'))}catch(e){}}else setupInstall()});
+use('desktop').then(async d=>{DESK=d;paintPerm();if(d&&d.notification){try{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#2f6fdc';x.beginPath();x.roundRect(0,0,256,256,56);x.fill();x.fillStyle='#f2a516';x.beginPath();x.arc(128,150,52,Math.PI,0);x.fill();x.fillStyle='#fff';x.fillRect(40,150,176,10);await d.app.dock.setIcon(c.toDataURL('image/png'))}catch(e){}}else setupInstall()});
 }

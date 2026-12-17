@@ -1,5 +1,5 @@
 // يحفظ واجهة التطبيق في الجهاز ليعمل بلا إنترنت. المصحف والترجمات والتلاوات تُحفظ عند أول استخدام.
-const CACHE = "baytuna-shell-v6", RT = "baytuna-data";
+const CACHE = "baytuna-shell-v7", RT = "baytuna-data";
 const FILES = ["./", "./index.html", "./config.js", "./i18n.js", "./platform.js", "./content.js", "./app.js", "./translate.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil((async () => {
@@ -25,4 +25,15 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(fetch(e.request).then((r) => { if (r.ok) caches.open(CACHE).then((c) => c.put(e.request.mode === "navigate" ? "./index.html" : e.request, r.clone())); return r; })
     .catch(async () => (await caches.match(e.request)) || (e.request.mode === "navigate" ? caches.match("./index.html") : Response.error())));
 });
-self.addEventListener("notificationclick", (e) => { e.notification.close(); e.waitUntil(self.clients.matchAll({ type: "window" }).then((cs) => cs.length ? cs[0].focus() : self.clients.openWindow("./"))); });
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const tabs = ["today", "pray", "quran", "ibada", "tasks", "home", "lang", "mem", "more"];
+  const tab = e.notification.data && tabs.includes(e.notification.data.tab) ? e.notification.data.tab : "today";
+  const url = "./#" + tab;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (cs) => {
+    if (!cs.length) return self.clients.openWindow(url);
+    const c = cs[0];
+    await c.focus();
+    if ("navigate" in c) { try { await c.navigate(url); } catch {} }
+  }));
+});
