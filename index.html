@@ -154,6 +154,9 @@ form.add{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}form.add>*{flex:1
 .bs{text-align:center;font:400 26px/2.2 "Amiri Quran",Amiri,serif}
 .an{color:var(--ok);font-family:Amiri,serif;white-space:nowrap}
 .rdnav{display:flex;gap:8px;padding:10px max(4vw,12px) 14px;border-top:1px solid var(--line)}.rdnav button{flex:1;font-weight:700}
+.hifzbar{display:flex;gap:8px;align-items:center;padding:8px max(4vw,12px);border-bottom:1px solid var(--line);flex-wrap:wrap}.hifzbar[hidden]{display:none}.hifzbar button{font-weight:700}
+.qw{cursor:pointer;border-radius:6px;padding:0 1px}.qw.hid{filter:blur(7px);opacity:.45}.qw:focus-visible{outline:2px solid var(--sky);outline-offset:1px}
+.qv .hardB{float:inline-start;min-height:44px;min-width:44px;border:0;background:none;font-size:20px;color:var(--mut);padding:0 4px}.qv.hard{background:var(--sky2);border-radius:10px;padding-inline:8px}.qv.hard .hardB{color:var(--sun)}
 .gdb{flex:1;overflow:auto;padding:14px max(5vw,16px);text-align:center;max-width:640px;margin:auto;width:100%}
 #gdFig svg{width:min(240px,58vw);height:auto}#gdH{font-size:28px;margin:6px 0}#gdTx{font-size:19px}#gdD{font:700 24px/1.9 Amiri,serif;color:var(--ok);direction:rtl}
 #pl{position:fixed;bottom:0;inset-inline:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;padding:8px max(3vw,10px) 12px;box-shadow:0 -6px 20px #0002}#pl[hidden]{display:none}
@@ -162,7 +165,8 @@ form.add{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}form.add>*{flex:1
 body:has(#pl:not([hidden])) main{padding-bottom:120px}
 </style>
 <div id="rd" class="ov" hidden role="dialog" aria-modal="true">
-<div class="rdbar"><button id="rdX" aria-label="close">✕</button><select id="rdS"></select><select id="rdT" style="max-width:150px"></select><span id="rdInfo" class="tag"></span><button id="rdAudio" aria-label="audio">🔊</button></div>
+<div class="rdbar"><button id="rdX" aria-label="close">✕</button><select id="rdS"></select><select id="rdT" style="max-width:210px"></select><span id="rdInfo" class="tag"></span><span id="rdTrName" class="tag"></span><button id="rdHifz" aria-pressed="false"></button><button id="rdAudio" aria-label="audio">🔊</button></div>
+<div class="hifzbar" id="rdHifzBar" hidden><button id="rdHideAll"></button><button id="rdShowAll"></button><button id="rdHardGo"></button><button id="rdRep" aria-pressed="false"></button><span class="tag" id="rdHifzNote" style="white-space:normal"></span></div>
 <div class="rdbody"><div class="rdpage" id="rdP"></div></div>
 <div class="rdnav"><button id="rdPrev"></button><button class="p" id="rdDone"></button><button id="rdNext"></button></div>
 </div>

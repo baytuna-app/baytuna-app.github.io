@@ -214,7 +214,8 @@ bindForms();applyStatic();if(window.platformHook)window.platformHook({t,L})}
 const wdName=d=>new Intl.DateTimeFormat(LOC[L],{weekday:'short'}).format(new Date(2026,0,4+d));
 function applyStatic(){document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';document.title=t('app');$$('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));$$('.lsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===L));
 $('#rdPrev').textContent=L==='ar'?'→ '+t('prev'):'← '+t('prev');$('#rdNext').textContent=L==='ar'?t('next')+' ←':t('next')+' →';$('#gdPrev').textContent=$('#rdPrev').textContent;$('#gdNext').textContent=$('#rdNext').textContent;$('#plPrev').textContent=L==='ar'?'→':'←';$('#plNext').textContent=L==='ar'?'←':'→';
-$('#rdT').innerHTML=opt('none',t('noTr'))+opt('ru','Русский')+opt('de','Deutsch');$('#rdT').value=LS.get('fam-tr',L==='ar'?'none':L);$('#mPrev').textContent=L==='ar'?'›':'‹';$('#mNext').textContent=L==='ar'?'‹':'›';note(noteK);route();dateLine()}
+$('#rdT').innerHTML=opt('none',t('noTr'))+opt('ru-kuliev',t('trKuliev'))+opt('ru-abuadel',t('trAbuAdel'))+opt('de','Deutsch');const savedTr=LS.get('fam-tr',L==='ar'?'none':L==='ru'?'ru-kuliev':L);$('#rdT').value=savedTr==='ru'?'ru-kuliev':savedTr;
+$('#rdHifz').textContent='🧠 '+t('hifz');$('#rdHideAll').textContent=t('hideAll');$('#rdShowAll').textContent=t('showAll');$('#rdHifzNote').textContent=t('hifzNote');paintHifz();$('#mPrev').textContent=L==='ar'?'›':'‹';$('#mNext').textContent=L==='ar'?'‹':'›';note(noteK);route();dateLine()}
 
 /* ================= render ================= */
 const thumb=id=>okId(id)?`<img class="th" src="${imgSrc(id)}" alt="">`:'';
@@ -301,17 +302,24 @@ return `<div class="card"><h3>${ICON_Q} ${tf('wirdOf',esc(m))} <span class="tag"
 ${compact?'':`<div style="display:flex;gap:8px;margin-top:10px"><label style="flex:1">${t('dailyWird')}<select data-qgoal="${esc(q.id)}">${[1,2,4,5,10,20,40].map(n=>opt(n,n===20?t('oneJuz'):n===40?t('twoJuz'):tf('nPages',n),n===g)).join('')}</select></label><label style="flex:1">${t('goPage')}<input type="number" min="1" max="604" dir="ltr" data-qpage="${esc(q.id)}" placeholder="${p}"></label></div>`}</div>`}
 function qAdvance(m,n,base){const q=S.quran.find(x=>x.who===m);if(!q)return;let np=(base??(+q.page||1))+n,k=+q.khatmat||0;if(np>604){np=np-604;k++;notify(t('khatmaDone'))}upd('quran',q.id,{page:np,khatmat:k});S.day.quran=S.day.quran||{};S.day.quran[m]=(+S.day.quran[m]||0)+n;saveDay();return np}
 let QD=null,QP=null,TR={},rdPage=1,rdWho=null;
+let hifz=!!LS.get('fam-hifz',0),hardSet=new Set(LS.get('fam-hard',[])),revealed=new Set(),repN=1,repLeft=0;
+const TRFILE={'ru-kuliev':'tr_ru.json','ru-abuadel':'tr_ru_abuadel.json',de:'tr_de.json'};
+function paintHifz(){const b=$('#rdHifz');if(!b)return;b.setAttribute('aria-pressed',hifz);b.classList.toggle('p',hifz);$('#rdHifzBar').hidden=!hifz;$('#rdHardGo').textContent='★ '+tf('hardGo',hardSet.size);const r=$('#rdRep');r.textContent='🔁 '+tf('repeatSurah',repN);r.setAttribute('aria-pressed',repN>1)}
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 function loadQ(){if(QP)return QP;QP=fetch('quran.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{QD=d;fillSur();return d});QP.catch(()=>{QP=null});return QP}
 function fillSur(){if(QD)$('#rdS').innerHTML=QD.n.map((n,i)=>opt(i,(i+1)+'. '+(L==='ar'?n:QD.t[i]))).join('')}
-function loadTr(l){if(TR[l])return Promise.resolve(TR[l]);return fetch('tr_'+l+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>TR[l]=d)}
+function loadTr(l){if(TR[l])return Promise.resolve(TR[l]);return fetch(TRFILE[l]).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>TR[l]=d)}
 const surahOf=gi=>{let s=0;while(s<113&&QD.s[s+1]<=gi)s++;return s};
 const pageOf=gi=>{let p=0;while(p<603&&QD.p[p+1]-1<=gi)p++;return p+1};
 async function showPage(pg){rdPage=Math.min(604,Math.max(1,pg));LS.set('fam-lastpage',rdPage);const tl=$('#rdT').value;let tr=null;if(tl!=='none'){try{tr=await loadTr(tl)}catch(e){toast(t('errLoad'))}}
+$('#rdTrName').textContent=tl==='ru-kuliev'?tf('trBy',t('trKulievName')):tl==='ru-abuadel'?tf('trBy',t('trAbuAdelName')):'';
 const a=QD.p[rdPage-1]-1,b=rdPage<604?QD.p[rdPage]-1:QD.v.length;let h='',run='';const flush=()=>{if(run){h+=`<p class="qt">${run}</p>`;run=''}};
 for(let i=a;i<b;i++){const su=surahOf(i),n=i-QD.s[su]+1;if(n===1){flush();h+=`<div class="sh">سورة ${esc(QD.n[su])}${L!=='ar'?' · '+esc(QD.t[su]):''}</div>`;if(su!==0&&su!==8)h+='<div class="bs">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>'}
-const v=`${esc(QD.v[i])} <span class="an">﴿${AR(n)}﴾</span> `;if(tr)h+=`<div class="qv"><p class="qt">${v}</p><p class="qtr" dir="ltr" lang="${tl}">${n}. ${esc(tr[i])}</p></div>`;else run+=v}flush();
-$('#rdP').innerHTML=h;const su=surahOf(a),juz=rdPage<22?1:Math.min(30,Math.floor((rdPage-2)/20)+1);$('#rdS').value=su;$('#rdInfo').textContent=tf('pageN',rdPage)+' · '+tf('juzN',juz);$('.rdbody').scrollTop=0;$('#rdPrev').disabled=rdPage<=1;$('#rdNext').disabled=rdPage>=604}
+let v;
+if(hifz){v=QD.v[i].split(' ').map((w,j)=>`<span class="qw${j>0&&!revealed.has(i)?' hid':''}" data-qw="${i}" tabindex="0" role="button" aria-label="${esc(w)}">${esc(w)}</span>`).join(' ')+` <span class="an">﴿${AR(n)}﴾</span> `}
+else v=`${esc(QD.v[i])} <span class="an">﴿${AR(n)}﴾</span> `;
+if(tr||hifz)h+=`<div class="qv${hardSet.has(i)?' hard':''}">${hifz?`<button class="hardB" data-hard="${i}" aria-pressed="${hardSet.has(i)}" aria-label="${t('hardAyah')}" title="${t('hardAyah')}">${hardSet.has(i)?'★':'☆'}</button>`:''}<p class="qt">${v}</p>${tr?`<p class="qtr" dir="ltr" lang="${tl==='de'?'de':'ru'}">${n}. ${esc(tr[i])}</p>`:''}</div>`;else run+=v}flush();
+$('#rdP').innerHTML=h;const su=surahOf(a),juz=rdPage<22?1:Math.min(30,Math.floor((rdPage-2)/20)+1);$('#rdS').value=su;$('#rdInfo').textContent=tf('pageN',rdPage)+' · '+tf('juzN',juz);$('.rdbody').scrollTop=0;$('#rdPrev').disabled=rdPage<=1;$('#rdNext').disabled=rdPage>=604;paintHifz()}
 function openReader(m){rdWho=m||null;$('#rd').hidden=false;document.body.style.overflow='hidden';$('#rdDone').hidden=!rdWho;$('#rdDone').textContent=t('finishedPage');$('#rdP').textContent=t('loadingQ');
 loadQ().then(()=>{const q=rdWho&&S.quran.find(x=>x.who===rdWho);showPage(q?+q.page||1:LS.get('fam-lastpage',1))}).catch(()=>{$('#rdP').textContent=t('errLoad')})}
 function closeReader(){$('#rd').hidden=true;document.body.style.overflow=''}
@@ -328,7 +336,7 @@ function showPl(){$('#pl').hidden=!curS;if(!curS)return;$('#plT').textContent=sn
 function step(d){if(!curS)return;const i=AVS.indexOf(curS)+d;if(i>=0&&i<AVS.length)play(AVS[i])}
 au.addEventListener('play',showPl);au.addEventListener('pause',showPl);
 au.addEventListener('timeupdate',()=>{if(au.duration)$('#plSeek').value=Math.round(au.currentTime/au.duration*1000)});
-au.addEventListener('ended',()=>{const i=AVS.indexOf(curS);if(i>=0&&i<AVS.length-1&&curS>=78)play(AVS[i+1]);else showPl()});
+au.addEventListener('ended',()=>{if(repLeft>1&&curS){repLeft--;play(curS);return}repLeft=0;const i=AVS.indexOf(curS);if(i>=0&&i<AVS.length-1&&curS>=78)play(AVS[i+1]);else showPl()});
 au.addEventListener('error',()=>{if(curS)toast(t('errAudio'))});
 $('#plSeek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.duration};
 $('#plPlay').onclick=()=>{au.paused?au.play().catch(()=>{}):au.pause()};$('#plPrev').onclick=()=>step(-1);$('#plNext').onclick=()=>step(1);
@@ -510,7 +518,15 @@ else if(d.qpage)upd('quran',d.qpage,{page:Math.min(604,Math.max(1,parseInt(x.val
 $('#rdX').onclick=closeReader;$('#rdPrev').onclick=()=>showPage(rdPage-1);$('#rdNext').onclick=()=>showPage(rdPage+1);
 $('#rdS').onchange=e=>showPage(pageOf(QD.s[+e.target.value]));$('#rdT').onchange=e=>{LS.set('fam-tr',e.target.value);if(QD)showPage(rdPage)};
 $('#rdDone').onclick=()=>{if(!rdWho)return;const np=qAdvance(rdWho,1,rdPage);if(np)showPage(np)};
-$('#rdAudio').onclick=()=>{if(QD)play(surahOf(QD.p[rdPage-1]-1)+1)};
+$('#rdAudio').onclick=()=>{if(QD){repLeft=repN;play(surahOf(QD.p[rdPage-1]-1)+1)}};
+$('#rdHifz').onclick=()=>{hifz=!hifz;LS.set('fam-hifz',hifz?1:0);paintHifz();if(QD)showPage(rdPage)};
+$('#rdHideAll').onclick=()=>{if(!QD)return;for(let i=QD.p[rdPage-1]-1;i<(rdPage<604?QD.p[rdPage]-1:QD.v.length);i++)revealed.delete(i);showPage(rdPage)};
+$('#rdShowAll').onclick=()=>{if(!QD)return;for(let i=QD.p[rdPage-1]-1;i<(rdPage<604?QD.p[rdPage]-1:QD.v.length);i++)revealed.add(i);showPage(rdPage)};
+$('#rdRep').onclick=()=>{repN=repN>=10?1:repN===1?3:repN===3?5:10;paintHifz()};
+let hardIx=-1;$('#rdHardGo').onclick=()=>{if(!QD||!hardSet.size)return;const arr=[...hardSet].sort((x,y)=>x-y);hardIx=(hardIx+1)%arr.length;showPage(pageOf(arr[hardIx]))};
+$('#rdP').addEventListener('click',e=>{const hb=e.target.closest('[data-hard]');if(hb){const i=+hb.dataset.hard;hardSet.has(i)?hardSet.delete(i):hardSet.add(i);LS.set('fam-hard',[...hardSet]);showPage(rdPage);return}
+const w=e.target.closest('.qw');if(w&&w.classList.contains('hid')){w.classList.remove('hid');const i=+w.dataset.qw;if(![...w.parentNode.querySelectorAll('.qw.hid')].length)revealed.add(i)}});
+$('#rdP').addEventListener('keydown',e=>{const w=e.target.closest&&e.target.closest('.qw');if(w&&(e.key==='Enter'||e.key===' ')){e.preventDefault();w.click()}});
 addEventListener('keydown',e=>{if($('#rd').hidden)return;const fwd=L==='ar'?'ArrowLeft':'ArrowRight',bk=L==='ar'?'ArrowRight':'ArrowLeft';if(e.key==='Escape')closeReader();else if(e.key===fwd)showPage(rdPage+1);else if(e.key===bk)showPage(rdPage-1)});
 
 /* ================= routing / start ================= */
