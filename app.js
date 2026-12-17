@@ -427,7 +427,7 @@ const saveFired=()=>LS.set('fam-fired',[...fired].filter(k=>k.slice(0,10)>=fired
 let lastD=Date.now();
 function tick(){if(dkey()!==today){today=dkey();dkC={d:today};LS.set('fam-dk',dkC);if(live)subDay();else{const Lc=LS.get('fam-local',{})||{};S.day=normDay((Lc.days||{})[today])}render()}
 calcPT();const nm=nowMin(),h=Math.floor(nm/60),my=myName(),due=m=>nm-m>=0&&nm-m<=15,once=(k,x,kind,tab)=>{if(!fired.has(k)){fired.add(k);saveFired();notify(x,kind,tab)}};
-FIVE.forEach(k=>{if(R.p&&due(PT[k]))once(today+k,tf('nPrayer',t('p_'+k)),'p','pray');if(R.pre>0&&due(PT[k]-R.pre))once(today+k+'pre',tf('nPre',R.pre,t('p_'+k)),'p','pray')});
+FIVE.forEach(k=>{if(R.p&&due(PT[k]))once(today+k,tf('nPrayer',t('p_'+k)),'p','pray');if(R.pre>0&&nm<PT[k]&&due(PT[k]-R.pre))once(today+k+'pre',tf('nPre',R.pre,t('p_'+k)),'p','pray')});
 if(R.d>0&&h>=7&&h<22&&Date.now()-lastD>=R.d*60000){lastD=Date.now();shortI=(shortI+1)%C.SHORT.length;const s=C.SHORT[shortI];renderDk();notify(t('nDhikr')+' '+s[0]+(L!=='ar'?' — '+(L==='ru'?s[1]:s[2]):''))}
 if(R.q){const[a,b]=R.q.split(':').map(Number);if(due(a*60+b))once(today+'q',t('wirdTime')+' 📖',null,'quran')}
 if(R.m)ALL('meds').forEach(x=>{if(!mine(x))return;(x.times||[]).forEach(tm=>{const[a,b]=tm.split(':').map(Number);if(due(a*60+b)&&!S.day.meds[x.id+'@'+tm])once(today+x.id+tm,tf('nMed',x.name+(x.dose?' – '+x.dose:'')),null,'tasks')})});
