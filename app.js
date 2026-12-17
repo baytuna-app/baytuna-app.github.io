@@ -158,17 +158,17 @@ $('#main').innerHTML=`
 <section data-tab="tasks">
 ${FLTB}
 <div class="grid">
-<div class="card"><h3>⭐ ${t('impTasks')}</h3><form class="add" id="fTask"><input name="t" placeholder="${t('taskPh')}" required aria-label="${t('task')}">${MEMSEL()}<select name="pri" aria-label="${t('priority')}">${opt('n',t('pri_n'))}${opt('i',t('pri_i'),1)}${opt('u',t('pri_u'))}</select><input name="due" type="date" aria-label="${t('due')}">${PRIV()}<button class="p">${t('add')}</button></form><div id="lTask"></div></div>
+<div class="card"><h3><span aria-hidden="true">⭐</span> ${t('impTasks')}</h3><form class="add" id="fTask"><input name="t" placeholder="${t('taskPh')}" required aria-label="${t('task')}">${MEMSEL()}<select name="pri" aria-label="${t('priority')}">${opt('n',t('pri_n'))}${opt('i',t('pri_i'),1)}${opt('u',t('pri_u'))}</select><input name="due" type="date" aria-label="${t('due')}">${PRIV()}<button class="p">${t('add')}</button></form><div id="lTask"></div></div>
 <div class="card"><h3>${t('appts')}</h3><form class="add" id="fAppt"><input name="t" placeholder="${t('apptPh')}" required aria-label="${t('appt')}"><input name="date" type="date" required aria-label="${t('date')}"><input name="time" type="time" aria-label="${t('time')}">${MEMSEL()}${PRIV()}<button class="p">${t('add')}</button></form><div id="lAppt"></div></div>
 <div class="card"><h3>${t('dates')}</h3><form class="add" id="fDate"><input name="t" placeholder="${t('datePh')}" required aria-label="${t('title')}"><input name="date" type="date" required aria-label="${t('date')}"><select name="kind" aria-label="${t('kind')}">${['doc','bday','anniv','other'].map(k=>opt(k,t('k_'+k))).join('')}</select><select name="rem" aria-label="${t('remindBefore')}">${[1,7,14,30,60,90].map(n=>opt(n,tf('daysBefore',n),n===30)).join('')}</select>${MEMSEL()}${PRIV()}<button class="p">${t('add')}</button></form><div id="lDates"></div></div>
 <div class="card"><h3>${t('meds')}</h3><form class="add" id="fMed">${MEMSEL()}<input name="name" placeholder="${t('medName')}" required aria-label="${t('medName')}"><input name="dose" placeholder="${t('dosePh')}" aria-label="${t('dose')}"><input name="times" placeholder="08:00, 20:00" required aria-label="${t('times')}" dir="ltr"><input name="img" type="file" accept="image/jpeg,image/png,image/webp" aria-label="${t('medPhoto')}" title="${t('medPhoto')}">${PRIV()}<button class="p">${t('add')}</button></form><div id="lMeds"></div><h3 style="margin-top:12px">${t('dosesToday')}</h3><div id="lDoses"></div><div class="note">${t('medNote')}</div></div>
-<div class="card"><h3>🔔 ${t('reminders')}</h3><form class="add" id="fRem"><input name="t" placeholder="${t('remPh')}" required aria-label="${t('title')}"><input name="time" type="time" required aria-label="${t('time')}" dir="ltr">${MEMSEL()}<div class="days">${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" name="d${d}" checked> ${wdName(d)}</label>`).join('')}</div>${PRIV()}<button class="p">${t('add')}</button></form><div id="lRem"></div></div>
+<div class="card"><h3><span aria-hidden="true">🔔</span> ${t('reminders')}</h3><form class="add" id="fRem"><input name="t" placeholder="${t('remPh')}" required aria-label="${t('title')}"><input name="time" type="time" required aria-label="${t('time')}" dir="ltr">${MEMSEL()}<div class="days">${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" name="d${d}" checked> ${wdName(d)}</label>`).join('')}</div>${PRIV()}<button class="p">${t('add')}</button></form><div id="lRem"></div></div>
 </div></section>
 
 <section data-tab="home">
 <div class="grid">
-<div class="card"><h3>🛒 ${t('shopping')}</h3><form class="add" id="fShop"><input name="t" placeholder="${t('shopPh')}" required aria-label="${t('item')}"><button class="p">${t('add')}</button></form><div id="lShop"></div><button id="clrShop" style="margin-top:8px">${t('clearDone')}</button></div>
-<div class="card"><h3>💶 ${t('expenses')}</h3><form class="add" id="fExp"><input name="amount" inputmode="decimal" placeholder="${t('amount')} €" required aria-label="${t('amount')}" dir="ltr"><select name="cat" aria-label="${t('category')}">${CATS.map(c=>opt(c,t('c_'+c))).join('')}</select>${MEMSEL()}<input name="date" type="date" aria-label="${t('date')}"><input name="note" placeholder="${t('noteOpt')}" aria-label="${t('note')}"><button class="p">${t('add')}</button></form>
+<div class="card"><h3><span aria-hidden="true">🛒</span> ${t('shopping')}</h3><form class="add" id="fShop"><input name="t" placeholder="${t('shopPh')}" required aria-label="${t('item')}"><button class="p">${t('add')}</button></form><div id="lShop"></div><button id="clrShop" style="margin-top:8px">${t('clearDone')}</button></div>
+<div class="card"><h3><span aria-hidden="true">💶</span> ${t('expenses')}</h3><form class="add" id="fExp"><input name="amount" inputmode="decimal" placeholder="${t('amount')} €" required aria-label="${t('amount')}" dir="ltr"><select name="cat" aria-label="${t('category')}">${CATS.map(c=>opt(c,t('c_'+c))).join('')}</select>${MEMSEL()}<input name="date" type="date" aria-label="${t('date')}"><input name="note" placeholder="${t('noteOpt')}" aria-label="${t('note')}"><button class="p">${t('add')}</button></form>
 <div class="top"><button id="mPrev" aria-label="prev">‹</button><b id="mName"></b><button id="mNext" aria-label="next">›</button></div><div class="big num" id="mTotal" style="text-align:center;margin:6px 0"></div><div id="mCats"></div><details style="margin-top:8px"><summary>${t('entries')}</summary><div id="lExp"></div></details></div>
 </div></section>
 
@@ -186,7 +186,7 @@ ${FLTB}
 <section data-tab="more">
 <div class="grid">
 <div class="card"><h3>${t('appLang')}</h3><div class="seg" id="langSeg"></div><label style="display:block">${t('meDevice')}<select id="me" class="mem"></select></label><div class="note">${t('meNote')}</div></div>
-<div class="card"><h3>🔔 ${t('notifSet')}</h3>
+<div class="card"><h3><span aria-hidden="true">🔔</span> ${t('notifSet')}</h3>
 <label class="row"><input type="checkbox" class="chk" id="rP"><span class="g">${t('rPrayer')}</span></label>
 <label class="row"><span class="g">${t('rPre')}</span><input id="rPre" type="number" min="0" max="60" style="width:90px" dir="ltr"></label>
 <label class="row"><span class="g">${t('rDhikr')}</span><input id="rD" type="number" min="0" max="600" style="width:90px" dir="ltr"></label>
@@ -199,7 +199,7 @@ ${FLTB}
 <button id="rPerm" style="margin-top:10px">${t('permBtn')}</button><div class="note" id="rPermSt"></div>
 <button id="rTest" style="margin-top:10px">${t('testNotif')}</button>
 <div class="note">${t('notifNote')}</div></div>
-<div class="card"><h3>📅 ${t('icsTitle')}</h3><p style="margin:0 0 8px">${t('icsIntro')}</p>
+<div class="card"><h3><span aria-hidden="true">📅</span> ${t('icsTitle')}</h3><p style="margin:0 0 8px">${t('icsIntro')}</p>
 <label class="row"><input type="checkbox" class="chk" name="ix" value="pray" checked><span class="g">${t('ixPray')}</span></label>
 <label class="row"><input type="checkbox" class="chk" name="ix" value="meds" checked><span class="g">${t('ixMeds')}</span></label>
 <label class="row"><input type="checkbox" class="chk" name="ix" value="rem" checked><span class="g">${t('ixRem')}</span></label>
