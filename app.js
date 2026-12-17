@@ -13,7 +13,7 @@ let L=LS.get('fam-lang',guessLang());if(!['ar','ru','de'].includes(L))L='ar';
 const t=k=>(I[L]&&I[L][k]!=null)?I[L][k]:(I.ar[k]!=null?I.ar[k]:k);
 const tf=(k,...a)=>t(k).replace(/\{(\d)\}/g,(_,i)=>a[i]);
 const LOC={ar:'ar-EG-u-nu-latn',ru:'ru-RU',de:'de-DE'};
-const PALS={emerald:'#175c46',navy:'#1d3a5f',burgundy:'#6e2233',olive:'#4c5c1e',coffee:'#5d3a1e'};
+const PALS={emerald:'#175c46',navy:'#1d3a5f',burgundy:'#6e2233',olive:'#4c5c1e',coffee:'#5d3a1e',muse:'#9c4a24'};
 let PAL=LS.get('fam-palette','emerald');if(!PALS[PAL])PAL='emerald';
 let MODE=LS.get('fam-mode','auto');if(!['auto','light','dark'].includes(MODE))MODE='auto';
 function applyLook(){document.documentElement.dataset.palette=PAL;if(MODE==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=MODE;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=PALS[PAL];$$('[data-pal]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pal===PAL));$$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===MODE));drawSky()}
@@ -191,7 +191,7 @@ ${FLTB}
 <section data-tab="more">
 <div class="grid">
 <div class="card"><h3>${t('appLang')}</h3><div class="seg" id="langSeg"></div><label style="display:block">${t('meDevice')}<select id="me" class="mem"></select></label><div class="note">${t('meNote')}</div></div>
-<div class="card"><h3><span aria-hidden="true">🎨</span> ${t('appearance')}</h3><div class="note" style="margin:0">${t('palette')}</div><div class="pal">${[['emerald','#175c46'],['navy','#1d3a5f'],['burgundy','#6e2233'],['olive','#4c5c1e'],['coffee','#5d3a1e']].map(([k,c])=>`<button data-pal="${k}" aria-pressed="${PAL===k}"><span class="sw" style="background:${c}"></span>${t('pal_'+k)}</button>`).join('')}</div><div class="note">${t('mode')}</div><div class="seg" style="margin-top:6px">${['auto','light','dark'].map(k=>`<button data-mode="${k}" aria-pressed="${MODE===k}">${t('mode_'+k)}</button>`).join('')}</div><div class="note">${t('appearanceNote')}</div></div>
+<div class="card"><h3><span aria-hidden="true">🎨</span> ${t('appearance')}</h3><div class="note" style="margin:0">${t('palette')}</div><div class="pal">${[['emerald','#175c46'],['navy','#1d3a5f'],['burgundy','#6e2233'],['olive','#4c5c1e'],['coffee','#5d3a1e'],['muse','#9c4a24']].map(([k,c])=>`<button data-pal="${k}" aria-pressed="${PAL===k}"><span class="sw" style="background:${c}"></span>${t('pal_'+k)}</button>`).join('')}</div><div class="note">${t('mode')}</div><div class="seg" style="margin-top:6px">${['auto','light','dark'].map(k=>`<button data-mode="${k}" aria-pressed="${MODE===k}">${t('mode_'+k)}</button>`).join('')}</div><div class="note">${t('appearanceNote')}</div></div>
 <div class="card"><h3><span aria-hidden="true">🔔</span> ${t('notifSet')}</h3>
 <label class="row"><input type="checkbox" class="chk" id="rP"><span class="g">${t('rPrayer')}</span></label>
 <label class="row"><span class="g">${t('rPre')}</span><input id="rPre" type="number" min="0" max="60" style="width:90px" dir="ltr"></label>
