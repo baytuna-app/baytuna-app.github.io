@@ -110,7 +110,7 @@ const BODY=`${HD(60,20)}<path d="M60 31V70M60 70L53 104M60 70L67 104M60 40L44 62
 const WFIG={niya:G(BODY,'<circle cx="90" cy="20" r="8" fill="none" stroke="#f2a516" stroke-width="3"/>'),basm:G(BODY),hands:G(BODY,'<circle cx="44" cy="63" r="6" fill="#2f6fdc"/><circle cx="76" cy="63" r="6" fill="#2f6fdc"/>'+drops([[36,74],[84,74]])),mouth:G(BODY,'<circle cx="60" cy="22" r="11" fill="none" stroke="#2f6fdc" stroke-width="3"/>'+drops([[48,8],[72,8]])),face:G(BODY,'<circle cx="60" cy="20" r="12" fill="#2f6fdc" opacity=".55"/>'+drops([[44,14],[76,14]])),arms:G(BODY,'<path d="M60 40L44 62M60 40L76 62" stroke="#2f6fdc" stroke-width="8" stroke-linecap="round"/>'+drops([[38,52],[82,52]])),head:G(BODY,'<path d="M50 14a10 10 0 0 1 20 0" fill="none" stroke="#2f6fdc" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="21" r="3" fill="#2f6fdc"/><circle cx="70" cy="21" r="3" fill="#2f6fdc"/>'),feet:G(BODY,'<path d="M53 104h-8M67 104h8" stroke="#2f6fdc" stroke-width="7" stroke-linecap="round"/>'+drops([[40,92],[80,92]])),dua:G(`${HD(60,20)}<path d="M60 31V70M60 70L53 104M60 70L67 104M60 40L50 50M60 40L70 50"/>`)};
 
 /* ================= section templates ================= */
-const TABS=['today','pray','quran','ibada','tasks','home','lang','mem','more'];
+const TABS=['today','pray','quran','ibada','tasks','home','more'];
 const U=v=>v?`<span class="ut" dir="auto">${esc(v)}</span>`:'';
 const opt=(v,lbl,sel)=>`<option value="${esc(v)}" ${sel?'selected':''}>${esc(lbl)}</option>`;
 const PRIV=()=>`<label class="pv"><input type="checkbox" name="p"> ${t('private')}</label>`;
@@ -127,7 +127,6 @@ $('#main').innerHTML=`
 <div class="card"><h3>${t('myMeds')}</h3><div id="tMeds"></div></div>
 <div id="tQuran"></div>
 <div class="card"><h3>${t('fasting')}</h3><p id="tFast" style="margin:4px 0;font-size:18px"></p><a class="lnk" href="#ibada">${t('tab_ibada')}</a></div>
-<div class="card"><h3>${t('phraseDay')}</h3><div id="tPhrase"></div></div>
 <div class="card"><h3>${t('dhikr')}</h3><p id="tDhikr" class="am" style="font:700 22px/1.7 Amiri,serif;margin:4px 0;direction:rtl"></p><p id="tDhikrM" class="note" style="font-size:15px"></p><button id="tNext">${t('another')}</button></div>
 </div></section>
 
@@ -135,6 +134,7 @@ $('#main').innerHTML=`
 <div class="grid">
 <div class="card times"><h3>${t('timesIn')} <span id="cityN"></span></h3><div id="times"></div><div class="note" id="mNote"></div></div>
 <div class="card tas"><h3>${t('tasbih')}</h3><div class="seg" id="tasT"></div><button class="big" id="tasB">0</button><button id="tasR">${t('reset')}</button></div>
+<div class="card"><h3>${t('qibla')}</h3><svg id="qib" viewBox="0 0 200 200" width="170" height="170" style="display:block;margin:auto" aria-label="${t('qibla')}"></svg><p id="qibT" style="text-align:center;margin:6px 0 0"></p></div>
 </div>
 <h2>${t('famTimes')}</h2><div class="grid" id="famTimes"></div>
 <h2>${t('adhkar')}</h2><div class="seg" id="dkTabs"></div><div id="dkList"></div>
@@ -177,16 +177,7 @@ ${FLTB}
 <div class="top"><button id="mPrev" aria-label="prev">‹</button><b id="mName"></b><button id="mNext" aria-label="next">›</button></div><div class="big num" id="mTotal" style="text-align:center;margin:6px 0"></div><div id="mCats"></div><details style="margin-top:8px"><summary>${t('entries')}</summary><div id="lExp"></div></details></div>
 </div></section>
 
-<section data-tab="lang">
-<h2 style="margin-top:4px">${t('tab_lang')}</h2>
-<div class="lc" id="courses"></div>
-<div id="langBody"></div>
-</section>
 
-<section data-tab="mem">
-<div class="card"><h3>${t('newMem')}</h3><form class="add" id="fMem"><input name="title" placeholder="${t('title')}" required aria-label="${t('title')}"><input name="date" type="date" aria-label="${t('date')}"><textarea name="text" rows="2" placeholder="${t('memPh')}" aria-label="${t('text')}" style="flex-basis:100%"></textarea><input name="img" type="file" accept="image/jpeg,image/png,image/webp,image/gif" id="memImg" aria-label="${t('photo')}"><button class="p">${t('save')}</button></form><div class="note" id="memNote"></div></div>
-<h2>${t('ourMem')}</h2><div class="gal" id="lMem"></div>
-</section>
 
 <section data-tab="more">
 <div class="grid">
@@ -215,9 +206,8 @@ ${FLTB}
 <div class="card"><h3>${t('membersT')}</h3><form class="add" id="fMember"><input name="n" placeholder="${t('name')}" required aria-label="${t('name')}"><button class="p">${t('add')}</button></form><div id="lMembers"></div></div>
 <div class="card"><h3>${t('locsT')}</h3><div id="lLocs"></div>
 <form class="add" id="fLoc" style="margin-top:10px"><select name="pre" id="locPre" aria-label="${t('city')}"></select><input name="name" placeholder="${t('placeName')}" required aria-label="${t('placeName')}"><input name="lat" inputmode="decimal" dir="ltr" placeholder="lat" required aria-label="lat"><input name="lon" inputmode="decimal" dir="ltr" placeholder="lon" required aria-label="lon"><select name="tz" aria-label="tz">${TZS.map(z=>opt(z,t('tz_'+z))).join('')}</select><select name="m" aria-label="${t('method')}">${opt('mwl',t('m_mwl'))}${opt('uaq',t('m_uaq'))}</select><button class="p">${t('add')}</button></form></div>
-<div class="card"><h3>${t('emerg')}</h3>${[['112','e112'],['110','e110'],['116 117','e116'],['089 19240','eGift']].map(([n,k])=>`<div class="row"><span class="g">${t(k)}</span><b class="num">${n}</b></div>`).join('')}</div>
-<div class="card"><h3>${t('qibla')}</h3><svg id="qib" viewBox="0 0 200 200" width="170" height="170" style="display:block;margin:auto" aria-label="${t('qibla')}"></svg><p id="qibT" style="text-align:center;margin:6px 0 0"></p></div>
 <div class="card" id="acct" hidden></div>
+<div class="card"><h3><span aria-hidden="true">💾</span> ${t('backupT')}</h3><p style="margin:0 0 8px">${t('backupNote')}</p><button class="p" id="backupBtn">${t('backupBtn')}</button></div>
 <div class="card"><h3>${t('privacyT')}</h3><p style="margin:0">${t('privacyTxt')}</p><button id="install" hidden style="margin-top:10px">${t('install')}</button></div>
 </div></section>`;
 bindForms();applyStatic();if(window.platformHook)window.platformHook({t,L})}
@@ -264,7 +254,7 @@ renderExp();
 // quran
 $('#lQuran').innerHTML=ms.map(m=>quranCard(m)).join('');$('#tQuran').innerHTML=quranCard(me_,true);
 // memories
-$('#lMem').innerHTML=S.mem.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(x=>`<div class="mc">${okId(x.img)?`<img src="${imgSrc(x.img)}" alt="${esc(x.title)}" loading="lazy">`:''}<div class="b"><h3>${U(x.title)}</h3><div class="tag">${esc(fmtD(x.date))}</div><p style="margin:6px 0">${U(x.text)}</p><button class="x" style="width:auto;padding:0 8px;font-size:14px" data-del="mem" data-id="${esc(x.id)}">${t('del')}</button></div></div>`).join('')||`<div class="empty">${t('noMem')}</div>`;
+if($('#lMem'))$('#lMem').innerHTML=S.mem.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(x=>`<div class="mc">${okId(x.img)?`<img src="${imgSrc(x.img)}" alt="${esc(x.title)}" loading="lazy">`:''}<div class="b"><h3>${U(x.title)}</h3><div class="tag">${esc(fmtD(x.date))}</div><p style="margin:6px 0">${U(x.text)}</p><button class="x" style="width:auto;padding:0 8px;font-size:14px" data-del="mem" data-id="${esc(x.id)}">${t('del')}</button></div></div>`).join('')||`<div class="empty">${t('noMem')}</div>`;
 // more
 $('#langSeg').innerHTML=['ar','ru','de'].map(l=>`<button data-lang="${l}" aria-pressed="${l===L}" lang="${l}">${{ar:'العربية',ru:'Русский',de:'Deutsch'}[l]}</button>`).join('');
 $('#lMembers').innerHTML=ms.map((m,i)=>`<div class="row"><span class="g">${esc(m)}</span><select data-ml="${esc(m)}" style="width:auto;max-width:50%" aria-label="${t('placeName')}">${locs().map(l=>opt(l.id,l.name,locOf(m).id===l.id)).join('')}</select>${ms.length>1?`<button class="x" data-rmm="${i}" aria-label="${t('del')}">×</button>`:''}</div>`).join('');
@@ -456,7 +446,7 @@ $('#fRem').onsubmit=e=>{e.preventDefault();const v=fd(e.target),days=[0,1,2,3,4,
 $('#fExp').onsubmit=e=>{e.preventDefault();const v=fd(e.target),a=parseFloat(String(v.amount).replace(',','.'));if(!(a>0)){toast(t('badAmount'));return}add('exp',{amount:Math.round(a*100)/100,cat:v.cat,who:v.who,date:v.date||today,note:(v.note||'').trim()});e.target.reset();render()};
 $('#fMed').onsubmit=async e=>{e.preventDefault();const f=e.target,v=fd(f),file=f.img.files[0];const times=v.times.split(/[,،\s]+/).map(x=>{const m=x.match(/^(\d{1,2})[:.](\d{2})$/);return m&&+m[1]<24&&+m[2]<60?pad(+m[1])+':'+m[2]:null}).filter(Boolean);if(!times.length){toast(t('badTimes'));return}
 let img='';if(file&&ASSETS){try{img=(await ASSETS.upload(file)).id}catch(err){toast(t('errUpload'))}}add('meds',{who:v.who,name:v.name.trim(),dose:(v.dose||'').trim(),times,img},!!v.p);f.reset();render()};
-$('#fMem').onsubmit=async e=>{e.preventDefault();const f=e.target,v=fd(f),file=$('#memImg').files[0];let img='';if(file){if(!ASSETS)toast(t('noUpload'));else{const b=f.querySelector('button');b.disabled=true;try{img=(await ASSETS.upload(file)).id}catch(err){toast(t('errUpload'))}b.disabled=false}}add('mem',{title:v.title.trim(),date:v.date||today,text:(v.text||'').trim(),img,by:myName()});f.reset()};
+const _fm=$('#fMem');if(_fm)_fm.onsubmit=async e=>{e.preventDefault();const f=e.target,v=fd(f),file=$('#memImg').files[0];let img='';if(file){if(!ASSETS)toast(t('noUpload'));else{const b=f.querySelector('button');b.disabled=true;try{img=(await ASSETS.upload(file)).id}catch(err){toast(t('errUpload'))}b.disabled=false}}add('mem',{title:v.title.trim(),date:v.date||today,text:(v.text||'').trim(),img,by:myName()});f.reset()};
 $('#fMember').onsubmit=e=>{e.preventDefault();const n=fd(e.target).n.trim();if(n&&!members().includes(n)){S.settings.members=[...members(),n];saveSettings()}e.target.reset()};
 $('#clrShop').onclick=()=>S.shop.filter(x=>x.done).forEach(x=>del('shop',x.id));
 $('#me').onchange=e=>{me=e.target.value;LS.set('fam-me',me);calcPT();render()};
@@ -479,6 +469,7 @@ $('#rPerm').onclick=async()=>{if(!DESK||!DESK.permissions){paintPerm();toast(t('
 paintPerm();paintIcsExp();
 $('#rTest').onclick=async()=>{if(DESK&&DESK.permissions){try{await DESK.permissions.request(['notifications'])}catch(e){}paintPerm()}notify(tf('nPrayer',t('p_asr')),'p','more')};
 $('#icsBtn').onclick=async()=>{if(!DL){toast(t('noDl'));return}const sel=new Set($$('[name=ix]:checked').map(i=>i.value));if(!sel.size){toast(t('pickOne'));return}try{await DL.save({filename:'baytuna-'+myName().replace(/[^\p{L}\p{N}]+/gu,'')+'.ics',data:buildICS(sel)});if(sel.has('pray')){LS.set('fam-ics',{at:Date.now()});paintIcsExp()}toast(t('icsSaved'))}catch(e){if(e&&e.code==='host_unavailable')toast(t('icsHost'));else if(!(e&&e.code==='declined'))toast(t('noDl'))}};
+$('#backupBtn').onclick=async()=>{const data=JSON.stringify({app:'baytuna',exportedAt:new Date().toISOString(),settings:S.settings,day:S.day,collections:Object.fromEntries(COLS.map(c=>[c,S[c]])),private:S.priv},null,2);const fn='baytuna-backup-'+today+'.json';try{if(DL&&DL.save)await DL.save({filename:fn,data});else{const u=URL.createObjectURL(new Blob([data],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download=fn;l.click();setTimeout(()=>URL.revokeObjectURL(u),4000)}toast(t('backupDone'))}catch(e){if(!(e&&e.code==='declined'))toast(t('noDl'))}};
 renderGuides();setupInstall()}
 document.addEventListener('click',e=>{const b=e.target.closest('button,input,[data-pod]');if(!b)return;const d=b.dataset;
 if(d.pal){PAL=d.pal;LS.set('fam-palette',PAL);applyLook();return}
